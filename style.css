@@ -1,0 +1,200 @@
+
+/* ==============================
+   Theme and global settings
+   ============================== */
+
+:root {
+    color-scheme: dark;
+    --background: #121212;
+    --surface: #1e1e1e;
+    --border: #363636;
+    --text: #eeeeee;
+    --muted: #a0a0a0;
+    --accent: #b9a176;
+    --accent-hover: #d4bd93;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 32px 20px;
+}
+
+/* Header */
+
+header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+header p {
+    color: var(--muted);
+}
+
+.toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Character categories */
+
+.character-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.category {
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.category h2 {
+    margin: 0 0 20px;
+    font-size: 16px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.result {
+    font-size: 28px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+    margin: 0 0 12px;
+}
+
+.details {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.category button {
+    margin-top: auto;
+}
+
+/* Buttons */
+
+button {
+    background: var(--accent);
+    color: #121212;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+button:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+button.secondary {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted);
+    font-weight: normal;
+}
+
+button.secondary:hover {
+    background: var(--surface);
+    color: var(--text);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Ability scores */
+
+.ability-section {
+    margin-top: 24px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.ability-section p {
+    color: var(--muted);
+}
+
+.ability-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ability {
+    text-align: center;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 8px;
+}
+
+.ability h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.ability span {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* Mobile layout */
+
+@media (max-width: 750px) {
+    .character-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ability-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 450px) {
+    .character-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 20px 12px;
+    }
+}
