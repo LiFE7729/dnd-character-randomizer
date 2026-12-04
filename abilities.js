@@ -743,7 +743,12 @@ function resetAbilityScores() {
    Quick randomize all abilities
    ============================== */
 
-function randomizeAllAbilities() {
+
+/* ==============================
+   Roll all six ability scores
+   ============================== */
+
+function rollAllStats() {
 
     resetAbilityScores();
 
@@ -762,8 +767,21 @@ function randomizeAllAbilities() {
         abilityState.scores.push(score);
     }
 
-    randomlyAssignRemaining();
+    // Display scores without assigning them.
+    renderAbilityScores();
     updateDiceControls();
+}
+
+
+/* ==============================
+   Fully automated ability scores
+   ============================== */
+
+function randomizeAllAbilities() {
+
+    rollAllStats();
+    randomlyAssignRemaining();
+
 }
 
 
@@ -796,4 +814,4 @@ resetAbilityScores();
    ============================== */
 
 document.getElementById("roll-all-stats")
-    .addEventListener("click", randomizeAllAbilities);
+    .addEventListener("click", rollAllStats);
