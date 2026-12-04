@@ -350,9 +350,11 @@ button:focus-visible {
     height: 100%;
     border-radius: 50%;
     background: transparent;
+    visibility: hidden;
 }
 
 .die .pip.active {
+    visibility: visible;
     background-color: #38271b;
 }
 
