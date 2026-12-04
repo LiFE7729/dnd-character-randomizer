@@ -4,12 +4,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>D&D Character Generator</title>
+    <title>D&D Character Randomizer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="data.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
 <body>
 
-    <h1>D&D 5e Character Generator</h1>
-    <p>Coming soon...</p>
+    <main class="container">
+
+        <header>
+            <h1>D&D Character Randomizer</h1>
+            <p>Dungeons & Dragons — 5th Edition</p>
+
+            <div class="toolbar">
+                <button id="randomize-all" class="secondary">
+                    Randomize All
+                </button>
+                <button id="reset-all" class="secondary">
+                    Reset
+                </button>
+            </div>
+        </header>
+
+        <section class="character-grid">
+
+            <!-- Race -->
+            <article class="category">
+                <h2>Race</h2>
+                <div id="race-result" class="result">—</div>
+                <div id="race-bonuses" class="details"></div>
+                <button id="roll-race">Roll Race</button>
+            </article>
+
+            <!-- Class -->
+            <article class="category">
+                <h2>Class</h2>
+                <div id="class-result" class="result">—</div>
+                <button id="roll-class">Roll Class</button>
+            </article>
+
+            <!-- Magic -->
+            <article class="category">
+                <h2>Magic</h2>
+                <div id="magic-result" class="result">—</div>
+                <div id="magic-details" class="details"></div>
+                <button id="roll-magic" disabled>Roll Magic</button>
+            </article>
+
+            <!-- Armor -->
+            <article class="category">
+                <h2>Armor</h2>
+                <div id="armor-result" class="result">—</div>
+                <button id="roll-armor">Roll Armor</button>
+            </article>
+
+            <!-- Weapon -->
+            <article class="category">
+                <h2>Weapon</h2>
+                <div id="weapon-result" class="result">—</div>
+                <div id="weapon-details" class="details"></div>
+                <button id="roll-weapon">Roll Weapon</button>
+            </article>
+
+        </section>
+
+        <!-- Reserved for the interactive dice roller -->
+        <section class="ability-section">
+            <h2>Ability Scores</h2>
+            <p>Interactive dice roller coming soon.</p>
+
+            <div class="ability-grid">
+                <div class="ability"><h3>STR</h3><span>—</span></div>
+                <div class="ability"><h3>DEX</h3><span>—</span></div>
+                <div class="ability"><h3>CON</h3><span>—</span></div>
+                <div class="ability"><h3>INT</h3><span>—</span></div>
+                <div class="ability"><h3>WIS</h3><span>—</span></div>
+                <div class="ability"><h3>CHA</h3><span>—</span></div>
+            </div>
+        </section>
+
+    </main>
 
 </body>
 </html>
