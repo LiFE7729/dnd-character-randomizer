@@ -6,11 +6,15 @@
 const character = {
     race: null,
     class: null,
-    magic: null,
+    classMagic: null,
     armor: null,
-    weapon: null,
-    weaponQuantity: 1,
-    magicalWeapon: false
+
+    primaryWeapon: null,
+    dualWield: null,
+    secondaryWeapon: null,
+
+    primaryMagic: null,
+    secondaryMagic: null
 };
 
 
@@ -33,17 +37,23 @@ function display(id, value) {
     document.getElementById(id).textContent = value;
 }
 
+// Enable or disable a button.
+function enableButton(id, enabled) {
+    document.getElementById(id).disabled = !enabled;
+}
+
 
 /* ==============================
    Race randomizer
    ============================== */
 
 function rollRace() {
+
     character.race = randomItem(RACES);
 
     display("race-result", character.race.name);
 
-    // Format racial ability bonuses.
+    // Display racial ability bonuses.
     const bonuses = Object.entries(character.race.bonuses)
         .map(([ability, value]) => {
             return `${ability} ${value > 0 ? "+" : ""}${value}`;
@@ -59,11 +69,58 @@ function rollRace() {
    ============================== */
 
 function rollClass() {
+
     character.class = randomItem(CLASSES);
+
+    // Clear previous class magic.
+    character.classMagic = null;
 
     display("class-result", character.class.name);
 
-    updateMagicEligibility();
+    updateClassMagic();
+}
+
+
+/* ==============================
+   Class magic randomizer
+   ============================== */
+
+function updateClassMagic() {
+
+    const eligible = Boolean(character.class?.magic);
+
+    enableButton("roll-class-magic", eligible);
+
+    if (!character.class) {
+
+        display("class-magic-result", "—");
+        display("class-magic-details", "");
+
+    } else if (!eligible) {
+
+        display("class-magic-result", "Not Applicable");
+        display("class-magic-details", "Non-spellcasting class");
+
+    } else {
+
+        display(
+            "class-magic-result",
+            character.classMagic || "Ready to Roll"
+        );
+
+        display("class-magic-details", "Spellcasting class");
+    }
+}
+
+function rollClassMagic() {
+
+    if (!character.class?.magic) {
+        return;
+    }
+
+    character.classMagic = randomItem(MAGIC);
+
+    updateClassMagic();
 }
 
 
@@ -72,6 +129,7 @@ function rollClass() {
    ============================== */
 
 function rollArmor() {
+
     character.armor = randomItem(ARMOR);
 
     display("armor-result", character.armor);
@@ -79,101 +137,273 @@ function rollArmor() {
 
 
 /* ==============================
-   Weapon randomizer
+   Primary weapon randomizer
    ============================== */
 
 function rollWeapon() {
-    character.weapon = randomItem(WEAPONS);
 
-    // Flip a coin for eligible dual-wield weapons.
-    character.weaponQuantity =
-        character.weapon.dual && coinFlip() ? 2 : 1;
+    character.primaryWeapon = randomItem(WEAPONS);
 
-    // Determine whether the weapon is magical.
-    character.magicalWeapon =
-        character.weapon.magic === "always" ||
-        (character.weapon.magic === "chance" && coinFlip());
+    // Clear all dependent weapon results.
+    character.dualWield = null;
+    character.secondaryWeapon = null;
+    character.primaryMagic = null;
+    character.secondaryMagic = null;
 
-    display("weapon-result", character.weapon.name);
+    display(
+        "weapon-result",
+        character.primaryWeapon.name
+    );
 
-    const details = [];
-
-    if (character.weaponQuantity === 2) {
-        details.push("Dual Wield");
-    }
-
-    if (character.magicalWeapon) {
-        details.push("Magical");
-    } else if (character.weapon.name === "Staff") {
-        details.push("Non-magical");
-    }
-
-    display("weapon-details", details.join(" | "));
-
-    updateMagicEligibility();
+    updateDualWield();
+    updateSecondaryWeapon();
+    updateWeaponMagic();
 }
 
 
 /* ==============================
-   Magic randomizer
+   Dual-wield randomizer
    ============================== */
 
-// Check whether the class or weapon grants magic.
-function canUseMagic() {
-    return Boolean(
-        character.class?.magic ||
-        character.magicalWeapon
+function updateDualWield() {
+
+    const weapon = character.primaryWeapon;
+
+    enableButton(
+        "roll-dual-wield",
+        Boolean(weapon?.dual)
     );
-}
 
-// Enable or disable magic based on eligibility.
-function updateMagicEligibility() {
-    const eligible = canUseMagic();
-    const button = document.getElementById("roll-magic");
+    if (!weapon) {
 
-    button.disabled = !eligible;
+        display("dual-wield-result", "—");
+        display("dual-wield-details", "");
 
-    if (!eligible) {
-        character.magic = null;
+    } else if (!weapon.dual) {
+
+        display("dual-wield-result", "Not Applicable");
 
         display(
-            "magic-result",
-            character.class || character.weapon
-                ? "Not Applicable"
-                : "—"
+            "dual-wield-details",
+            "Weapon is not eligible for dual wielding."
         );
 
-        display("magic-details", "");
+    } else if (character.dualWield === null) {
+
+        display("dual-wield-result", "Ready to Roll");
+        display("dual-wield-details", "50% chance");
+
+    } else if (character.dualWield) {
+
+        display("dual-wield-result", "Yes");
+        display("dual-wield-details", "Two weapons");
+
+    } else {
+
+        display("dual-wield-result", "No");
+        display("dual-wield-details", "Single weapon");
+    }
+}
+
+function rollDualWield() {
+
+    if (!character.primaryWeapon?.dual) {
         return;
     }
 
-    const sources = [];
+    // Determine whether the character gets a second weapon.
+    character.dualWield = coinFlip();
 
-    if (character.class?.magic) {
-        sources.push("Class");
+    // Clear the previous secondary weapon and its magic.
+    character.secondaryWeapon = null;
+    character.secondaryMagic = null;
+
+    updateDualWield();
+    updateSecondaryWeapon();
+    updateWeaponMagic();
+}
+
+
+/* ==============================
+   Secondary weapon randomizer
+   ============================== */
+
+function updateSecondaryWeapon() {
+
+    enableButton(
+        "roll-secondary-weapon",
+        character.dualWield === true
+    );
+
+    if (!character.primaryWeapon) {
+
+        display("secondary-weapon-result", "—");
+
+    } else if (
+        !character.primaryWeapon.dual ||
+        character.dualWield === false
+    ) {
+
+        display("secondary-weapon-result", "Not Applicable");
+
+    } else if (character.dualWield === null) {
+
+        display("secondary-weapon-result", "Awaiting Dual Wield");
+
+    } else {
+
+        display(
+            "secondary-weapon-result",
+            character.secondaryWeapon?.name || "Ready to Roll"
+        );
+    }
+}
+
+function rollSecondaryWeapon() {
+
+    if (character.dualWield !== true) {
+        return;
     }
 
-    if (character.magicalWeapon) {
-        sources.push("Weapon");
-    }
+    // Only select weapons eligible for dual wielding.
+    const eligibleWeapons = WEAPONS.filter(
+        weapon => weapon.dual
+    );
 
-    display("magic-details", "Source: " + sources.join(" & "));
+    character.secondaryWeapon = randomItem(eligibleWeapons);
 
-    display(
-        "magic-result",
-        character.magic || "Ready to Roll"
+    // Clear only the secondary weapon's previous magic.
+    character.secondaryMagic = null;
+
+    updateSecondaryWeapon();
+    updateWeaponMagic();
+}
+
+
+/* ==============================
+   Weapon magic randomizers
+   ============================== */
+
+// Determine whether a weapon can possess magic.
+function canWeaponHaveMagic(weapon) {
+
+    return Boolean(
+        weapon &&
+        (
+            weapon.magic === "always" ||
+            weapon.magic === "chance"
+        )
     );
 }
 
-// Randomly select a magic type.
-function rollMagic() {
-    if (!canUseMagic()) {
+// Independently determine a weapon's magic.
+function generateWeaponMagic(weapon) {
+
+    if (!canWeaponHaveMagic(weapon)) {
+        return null;
+    }
+
+    // Staff: 50% chance of being non-magical.
+    if (weapon.magic === "chance" && !coinFlip()) {
+        return "Non-magical";
+    }
+
+    // Wand or magical staff.
+    return randomItem(MAGIC);
+}
+
+// Display an individual weapon's magic status.
+function updateIndividualWeaponMagic(
+    weapon,
+    magic,
+    prefix
+) {
+
+    display(
+        `${prefix}-magic-weapon`,
+        weapon?.name || "—"
+    );
+
+    enableButton(
+        `roll-${prefix}-magic`,
+        canWeaponHaveMagic(weapon)
+    );
+
+    if (!weapon) {
+
+        display(`${prefix}-magic-result`, "—");
+
+    } else if (!canWeaponHaveMagic(weapon)) {
+
+        display(
+            `${prefix}-magic-result`,
+            "Non-magical"
+        );
+
+    } else {
+
+        display(
+            `${prefix}-magic-result`,
+            magic || "Ready to Roll"
+        );
+    }
+}
+
+// Update both weapon magic sections.
+function updateWeaponMagic() {
+
+    updateIndividualWeaponMagic(
+        character.primaryWeapon,
+        character.primaryMagic,
+        "primary"
+    );
+
+    updateIndividualWeaponMagic(
+        character.secondaryWeapon,
+        character.secondaryMagic,
+        "secondary"
+    );
+
+    enableButton(
+        "roll-weapon-magic",
+        canWeaponHaveMagic(character.primaryWeapon) ||
+        canWeaponHaveMagic(character.secondaryWeapon)
+    );
+}
+
+// Roll primary weapon magic independently.
+function rollPrimaryMagic() {
+
+    if (!canWeaponHaveMagic(character.primaryWeapon)) {
         return;
     }
 
-    character.magic = randomItem(MAGIC);
+    character.primaryMagic = generateWeaponMagic(
+        character.primaryWeapon
+    );
 
-    display("magic-result", character.magic);
+    updateWeaponMagic();
+}
+
+// Roll secondary weapon magic independently.
+function rollSecondaryMagic() {
+
+    if (!canWeaponHaveMagic(character.secondaryWeapon)) {
+        return;
+    }
+
+    character.secondaryMagic = generateWeaponMagic(
+        character.secondaryWeapon
+    );
+
+    updateWeaponMagic();
+}
+
+// Roll magic for both weapons.
+function rollWeaponMagic() {
+
+    rollPrimaryMagic();
+    rollSecondaryMagic();
 }
 
 
@@ -182,13 +412,19 @@ function rollMagic() {
    ============================== */
 
 function randomizeAll() {
-    character.magic = null;
 
     rollRace();
+
     rollClass();
+    rollClassMagic();
+
     rollArmor();
+
     rollWeapon();
-    rollMagic();
+    rollDualWield();
+    rollSecondaryWeapon();
+
+    rollWeaponMagic();
 }
 
 
@@ -197,29 +433,23 @@ function randomizeAll() {
    ============================== */
 
 function resetAll() {
-    character.race = null;
-    character.class = null;
-    character.magic = null;
-    character.armor = null;
-    character.weapon = null;
-    character.weaponQuantity = 1;
-    character.magicalWeapon = false;
 
-    const results = [
-        "race-result",
-        "class-result",
-        "magic-result",
-        "armor-result",
-        "weapon-result"
-    ];
+    // Clear all character data.
+    Object.keys(character).forEach(key => {
+        character[key] = null;
+    });
 
-    results.forEach(id => display(id, "—"));
-
+    display("race-result", "—");
     display("race-bonuses", "");
-    display("magic-details", "");
-    display("weapon-details", "");
+    display("class-result", "—");
+    display("armor-result", "—");
+    display("weapon-result", "—");
 
-    document.getElementById("roll-magic").disabled = true;
+    // Reset all dependent sections.
+    updateClassMagic();
+    updateDualWield();
+    updateSecondaryWeapon();
+    updateWeaponMagic();
 }
 
 
@@ -227,23 +457,27 @@ function resetAll() {
    Button event listeners
    ============================== */
 
-document.getElementById("roll-race")
-    .addEventListener("click", rollRace);
+const buttonActions = {
+    "roll-race": rollRace,
+    "roll-class": rollClass,
+    "roll-class-magic": rollClassMagic,
+    "roll-armor": rollArmor,
+    "roll-weapon": rollWeapon,
+    "roll-dual-wield": rollDualWield,
+    "roll-secondary-weapon": rollSecondaryWeapon,
+    "roll-primary-magic": rollPrimaryMagic,
+    "roll-secondary-magic": rollSecondaryMagic,
+    "roll-weapon-magic": rollWeaponMagic,
+    "randomize-all": randomizeAll,
+    "reset-all": resetAll
+};
 
-document.getElementById("roll-class")
-    .addEventListener("click", rollClass);
+Object.entries(buttonActions).forEach(([id, action]) => {
 
-document.getElementById("roll-magic")
-    .addEventListener("click", rollMagic);
+    document.getElementById(id)
+        .addEventListener("click", action);
 
-document.getElementById("roll-armor")
-    .addEventListener("click", rollArmor);
+});
 
-document.getElementById("roll-weapon")
-    .addEventListener("click", rollWeapon);
-
-document.getElementById("randomize-all")
-    .addEventListener("click", randomizeAll);
-
-document.getElementById("reset-all")
-    .addEventListener("click", resetAll);
+// Initialize the webpage.
+resetAll();
