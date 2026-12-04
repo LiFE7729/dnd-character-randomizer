@@ -924,3 +924,73 @@ body {
     }
 
 }
+/* ==================================================
+   21 — Text visibility improvements
+   ================================================== */
+
+/* Website subtitle */
+
+header p {
+
+    color: #f5e2c5;
+    font-size: 21px;
+    font-weight: 600;
+
+    text-shadow:
+        0 1px 3px #000000,
+        0 2px 6px #000000;
+
+}
+
+
+/* Character summary section headings */
+
+.summary-section h2,
+.summary-group h3 {
+
+    color: #432b16;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+}
+
+
+/* Character summary information labels */
+
+.summary-row span {
+
+    color: #50351e;
+    font-weight: 600;
+
+}
+
+
+/* Character summary information values */
+
+.summary-row strong {
+
+    color: #2b190e;
+    font-weight: 700;
+
+}
+
+
+/* Character summary ability score labels */
+
+.summary-ability-name {
+
+    color: #432b16;
+    font-weight: 700;
+
+}
+
+
+/* Character summary ability score breakdown */
+
+.summary-ability-breakdown {
+
+    color: #50351e;
+    font-weight: 600;
+
+}
