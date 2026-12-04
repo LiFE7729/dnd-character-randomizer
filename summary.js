@@ -1,0 +1,515 @@
+
+/* ==============================
+   Character summary utilities
+   ============================== */
+
+// Determine the character's race and class title.
+function getCharacterTitle() {
+
+    const race = character.race?.name;
+    const characterClass = character.class?.name;
+
+    return [race, characterClass]
+        .filter(Boolean)
+        .join(" ") || "Your Character";
+}
+
+
+// Determine the character's class magic.
+function getSummaryClassMagic() {
+
+    if (!character.class) {
+        return "Not Rolled";
+    }
+
+    if (!character.class.magic) {
+        return "Not Applicable";
+    }
+
+    return character.classMagic || "Not Rolled";
+}
+
+
+// Determine dual-wield status.
+function getSummaryDualWield() {
+
+    if (!character.primaryWeapon) {
+        return "Not Rolled";
+    }
+
+    if (!character.primaryWeapon.dual) {
+        return "Not Applicable";
+    }
+
+    if (character.dualWield === null) {
+        return "Not Rolled";
+    }
+
+    return character.dualWield ? "Yes" : "No";
+}
+
+
+// Combine a weapon with its independent magic type.
+function formatSummaryWeapon(weapon, magic) {
+
+    if (!weapon) {
+        return "Not Rolled";
+    }
+
+    // Weapons without magical properties.
+    if (weapon.magic === "none") {
+        return weapon.name;
+    }
+
+    // Magical weapon has not been rolled yet.
+    if (magic === null) {
+        return `${weapon.name} (Magic Not Rolled)`;
+    }
+
+    // Staff determined to be non-magical.
+    if (magic === "Non-magical") {
+        return `Non-magical ${weapon.name}`;
+    }
+
+    // Combine magic type and weapon name.
+    return `${magic} ${weapon.name}`;
+}
+
+
+// Determine the primary weapon's display name.
+function getSummaryPrimaryWeapon() {
+
+    return formatSummaryWeapon(
+        character.primaryWeapon,
+        character.primaryMagic
+    );
+}
+
+
+// Determine the secondary weapon's display name.
+function getSummarySecondaryWeapon() {
+
+    if (!character.primaryWeapon) {
+        return "Not Rolled";
+    }
+
+    if (
+        !character.primaryWeapon.dual ||
+        character.dualWield === false
+    ) {
+        return "Not Applicable";
+    }
+
+    if (character.dualWield === null) {
+        return "Awaiting Dual Wield";
+    }
+
+    return formatSummaryWeapon(
+        character.secondaryWeapon,
+        character.secondaryMagic
+    );
+}
+
+
+/* ==============================
+   Ability score information
+   ============================== */
+
+// Collect the base score, racial bonus,
+// final score, and modifier for an attribute.
+function getSummaryAbility(ability) {
+
+    const index = abilityState.assignments[ability];
+
+    const bonus = getRacialBonus(ability);
+
+    const assigned = index !== null;
+
+    const base = assigned
+        ? abilityState.scores[index]
+        : null;
+
+    const total = assigned
+        ? base + bonus
+        : null;
+
+    const modifier = assigned
+        ? calculateModifier(total)
+        : null;
+
+    return {
+        ability,
+        assigned,
+        base,
+        bonus,
+        total,
+        modifier
+    };
+}
+
+
+/* ==============================
+   Render summary ability cards
+   ============================== */
+
+function renderSummaryAbilities() {
+
+    const grid = document.getElementById(
+        "summary-abilities"
+    );
+
+    grid.innerHTML = "";
+
+    ABILITIES.forEach(ability => {
+
+        const score = getSummaryAbility(ability);
+
+        const card = document.createElement("div");
+
+        card.className = "summary-ability";
+
+        const breakdown = score.assigned
+            ? `Base ${score.base} | Race ${signedNumber(score.bonus)}`
+            : `Race ${signedNumber(score.bonus)}`;
+
+        card.innerHTML = `
+            <span class="summary-ability-name">
+                ${ability}
+            </span>
+
+            <span class="summary-ability-total">
+                ${score.total ?? "—"}
+            </span>
+
+            <span class="summary-ability-modifier">
+                ${score.assigned
+                    ? "MOD " + signedNumber(score.modifier)
+                    : "Unassigned"}
+            </span>
+
+            <span class="summary-ability-breakdown">
+                ${breakdown}
+            </span>
+        `;
+
+        grid.appendChild(card);
+
+    });
+}
+
+
+/* ==============================
+   Update character summary
+   ============================== */
+
+function renderCharacterSummary() {
+
+    display(
+        "summary-title",
+        getCharacterTitle()
+    );
+
+    display(
+        "summary-class-magic",
+        character.classMagic
+            ? `${character.classMagic} Magic`
+            : "—"
+    );
+
+    display(
+        "summary-race",
+        character.race?.name || "Not Rolled"
+    );
+
+    display(
+        "summary-class",
+        character.class?.name || "Not Rolled"
+    );
+
+    display(
+        "summary-magic",
+        getSummaryClassMagic()
+    );
+
+    display(
+        "summary-armor",
+        character.armor || "Not Rolled"
+    );
+
+    display(
+        "summary-dual-wield",
+        getSummaryDualWield()
+    );
+
+    display(
+        "summary-primary-weapon",
+        getSummaryPrimaryWeapon()
+    );
+
+    display(
+        "summary-secondary-weapon",
+        getSummarySecondaryWeapon()
+    );
+
+    renderSummaryAbilities();
+
+    // Clear previous export notifications
+    // when character information changes.
+    display("summary-status", "");
+}
+
+
+/* ==============================
+   Generate plain-text summary
+   ============================== */
+
+function generateCharacterText() {
+
+    const lines = [
+
+        "D&D CHARACTER SUMMARY",
+        "============================",
+
+        "",
+        getCharacterTitle(),
+        "",
+
+        "CHARACTER INFORMATION",
+        "----------------------------",
+
+        `Race: ${character.race?.name || "Not Rolled"}`,
+        `Class: ${character.class?.name || "Not Rolled"}`,
+        `Class Magic: ${getSummaryClassMagic()}`,
+        `Armor: ${character.armor || "Not Rolled"}`,
+
+        "",
+        "WEAPONS",
+        "----------------------------",
+
+        `Dual Wield: ${getSummaryDualWield()}`,
+        `Primary Weapon: ${getSummaryPrimaryWeapon()}`,
+        `Secondary Weapon: ${getSummarySecondaryWeapon()}`,
+
+        "",
+        "ABILITY SCORES",
+        "----------------------------"
+
+    ];
+
+    // Add each final ability score and modifier.
+    ABILITIES.forEach(ability => {
+
+        const score = getSummaryAbility(ability);
+
+        if (!score.assigned) {
+
+            lines.push(`${ability}: Unassigned`);
+
+            return;
+        }
+
+        const total = String(score.total).padStart(2);
+
+        const modifier = signedNumber(score.modifier);
+
+        lines.push(
+            `${ability}: ${total} (${modifier})`
+        );
+
+    });
+
+    // Include original scores and racial bonuses.
+    lines.push(
+        "",
+        "ABILITY SCORE BREAKDOWN",
+        "----------------------------"
+    );
+
+    ABILITIES.forEach(ability => {
+
+        const score = getSummaryAbility(ability);
+
+        const base = score.assigned
+            ? score.base
+            : "Unassigned";
+
+        lines.push(
+            `${ability}: Base ${base} | Race ${signedNumber(score.bonus)}`
+        );
+
+    });
+
+    lines.push(
+        "",
+        "============================",
+        "Generated by D&D Character Randomizer",
+        ""
+    );
+
+    // Windows-compatible line endings.
+    return lines.join("\r\n");
+}
+
+
+/* ==============================
+   Copy character to clipboard
+   ============================== */
+
+async function copyCharacterSummary() {
+
+    const text = generateCharacterText();
+
+    try {
+
+        // Modern clipboard API.
+        await navigator.clipboard.writeText(text);
+
+        display(
+            "summary-status",
+            "Character summary copied to clipboard."
+        );
+
+    } catch (error) {
+
+        // Fallback for restricted browsers.
+        const textarea = document.createElement(
+            "textarea"
+        );
+
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        let copied = false;
+
+        try {
+
+            copied = document.execCommand("copy");
+
+        } catch (fallbackError) {
+
+            copied = false;
+
+        } finally {
+
+            textarea.remove();
+
+        }
+
+        display(
+            "summary-status",
+            copied
+                ? "Character summary copied to clipboard."
+                : "Unable to copy. Please use Download Character."
+        );
+
+    }
+}
+
+
+/* ==============================
+   Download character as TXT
+   ============================== */
+
+function downloadCharacterSummary() {
+
+    const text = generateCharacterText();
+
+    // Create a plain-text file in browser memory.
+    const file = new Blob(
+        [text],
+        { type: "text/plain;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(file);
+
+    // Generate a filename using race and class.
+    const filename = getCharacterTitle()
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        + ".txt";
+
+    // Create a temporary download link.
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    // Release the temporary file from memory.
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
+
+    display(
+        "summary-status",
+        `Download requested: ${filename}`
+    );
+}
+
+
+/* ==============================
+   Automatic summary updates
+   ============================== */
+
+// Observe the existing randomizer sections.
+//
+// Whenever character results or ability scores
+// change, automatically refresh the summary.
+//
+// The summary itself is not observed, preventing
+// an infinite update loop.
+
+const summaryObserver = new MutationObserver(() => {
+
+    renderCharacterSummary();
+
+});
+
+const summaryObservedSections = [
+    document.querySelector(".character-grid"),
+    document.querySelector(".ability-section")
+];
+
+summaryObservedSections.forEach(section => {
+
+    if (section) {
+
+        summaryObserver.observe(section, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+
+    }
+
+});
+
+
+/* ==============================
+   Export button event listeners
+   ============================== */
+
+document.getElementById("copy-character")
+    .addEventListener(
+        "click",
+        copyCharacterSummary
+    );
+
+document.getElementById("download-character")
+    .addEventListener(
+        "click",
+        downloadCharacterSummary
+    );
+
+
+// Initialize the character summary.
+renderCharacterSummary();
