@@ -289,3 +289,354 @@ button:focus-visible {
     }
 
 }
+
+/* ==============================
+   Interactive dice roller
+   ============================== */
+
+.dice-tray {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 16px;
+    margin-top: 24px;
+}
+
+.dice-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 120px;
+    perspective: 500px;
+}
+
+/* Individual six-sided dice */
+
+.die {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+
+    width: 62px;
+    height: 62px;
+    padding: 9px;
+    gap: 4px;
+
+    background: #eeeeee;
+    border: 1px solid #ffffff;
+    border-radius: 10px;
+
+    box-shadow:
+        0 5px 0 #999999,
+        0 8px 12px #00000055;
+
+    cursor: default;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.die:hover:not(:disabled) {
+    background: #ffffff;
+}
+
+.die:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.die .pip {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.die .pip.active {
+    background: #222222;
+}
+
+/* Dice rolling animation */
+
+.die.rolling {
+    animation: dice-tumble 0.25s infinite alternate ease-in-out;
+}
+
+@keyframes dice-tumble {
+
+    0% {
+        transform:
+            translateY(0)
+            rotate(-18deg)
+            rotateX(15deg);
+    }
+
+    50% {
+        transform:
+            translateY(-15px)
+            rotate(12deg)
+            rotateX(-35deg);
+    }
+
+    100% {
+        transform:
+            translateY(-3px)
+            rotate(24deg)
+            rotateY(35deg);
+    }
+
+}
+
+/* Lowest die selection */
+
+.die.discardable {
+    cursor: pointer;
+}
+
+.die.discardable:hover {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+}
+
+.die.dropped {
+    opacity: 0.3;
+    transform: scale(0.85);
+    box-shadow: none;
+}
+
+
+/* ==============================
+   Dice controls
+   ============================== */
+
+.dice-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.dice-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.dice-selector:hover:not(:disabled) {
+    background: var(--border);
+}
+
+.dice-symbol {
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+#dice-count {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#dice-status {
+    min-height: 36px;
+    font-size: 14px;
+}
+
+
+/* ==============================
+   Current dice total
+   ============================== */
+
+.score-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 24px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+#score-label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#dice-total {
+    font-size: 42px;
+    font-weight: bold;
+    color: var(--accent-hover);
+}
+
+
+/* ==============================
+   Saved score pool
+   ============================== */
+
+.score-pool {
+    padding: 24px 0;
+}
+
+.score-pool h3 {
+    margin: 0;
+}
+
+.available-scores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.score-token {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    color: var(--text);
+
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.score-token:hover:not(:disabled) {
+    background: var(--border);
+}
+
+.score-token.selected {
+    background: #695638;
+    border-color: var(--accent-hover);
+    color: #ffffff;
+}
+
+.score-token.assigned {
+    opacity: 0.3;
+    text-decoration: line-through;
+}
+
+.instructions {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* ==============================
+   Ability score assignment
+   ============================== */
+
+.ability-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ability {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 145px;
+
+    padding: 18px 8px;
+    background: var(--background);
+    color: var(--text);
+
+    cursor: pointer;
+}
+
+.ability:hover:not(:disabled) {
+    background: #292929;
+    border-color: var(--accent);
+}
+
+.ability.ready {
+    border-color: var(--accent);
+}
+
+.ability .ability-name {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.ability .ability-total {
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--accent-hover);
+}
+
+.ability .ability-breakdown {
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.ability .ability-modifier {
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+.ability-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* ==============================
+   Accessibility and mobile
+   ============================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .die.rolling {
+        animation: none;
+    }
+
+    .die {
+        transition: none;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .dice-area {
+        gap: 12px;
+    }
+
+    .die {
+        width: 48px;
+        height: 48px;
+        padding: 6px;
+        gap: 3px;
+    }
+
+    .ability-section {
+        padding: 24px 12px;
+    }
+
+    .ability-grid {
+        gap: 8px;
+    }
+
+    .score-token {
+        width: 38px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+}
