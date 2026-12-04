@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>D&D Character Randomizer</title>
+
     <link rel="stylesheet" href="style.css">
     <script src="data.js" defer></script>
     <script src="script.js" defer></script>
@@ -13,6 +14,7 @@
 
     <main class="container">
 
+        <!-- Page Header -->
         <header>
             <h1>D&D Character Randomizer</h1>
             <p>Dungeons & Dragons — 5th Edition</p>
@@ -21,6 +23,7 @@
                 <button id="randomize-all" class="secondary">
                     Randomize All
                 </button>
+
                 <button id="reset-all" class="secondary">
                     Reset
                 </button>
@@ -29,49 +32,137 @@
 
         <section class="character-grid">
 
-            <!-- Race -->
+            <!-- 01: Race -->
             <article class="category">
-                <h2>Race</h2>
+                <h2>01 — Race</h2>
+
                 <div id="race-result" class="result">—</div>
                 <div id="race-bonuses" class="details"></div>
+
                 <button id="roll-race">Roll Race</button>
             </article>
 
-            <!-- Class -->
+            <!-- 02: Class -->
             <article class="category">
-                <h2>Class</h2>
+                <h2>02 — Class</h2>
+
                 <div id="class-result" class="result">—</div>
+
                 <button id="roll-class">Roll Class</button>
             </article>
 
-            <!-- Magic -->
+            <!-- 03: Class Magic -->
             <article class="category">
-                <h2>Magic</h2>
-                <div id="magic-result" class="result">—</div>
-                <div id="magic-details" class="details"></div>
-                <button id="roll-magic" disabled>Roll Magic</button>
+                <h2>03 — Class Magic</h2>
+
+                <div id="class-magic-result" class="result">—</div>
+                <div id="class-magic-details" class="details"></div>
+
+                <button id="roll-class-magic" disabled>
+                    Roll Class Magic
+                </button>
             </article>
 
-            <!-- Armor -->
+            <!-- 04: Armor -->
             <article class="category">
-                <h2>Armor</h2>
+                <h2>04 — Armor</h2>
+
                 <div id="armor-result" class="result">—</div>
+
                 <button id="roll-armor">Roll Armor</button>
             </article>
 
-            <!-- Weapon -->
+            <!-- 05: Primary Weapon -->
             <article class="category">
-                <h2>Weapon</h2>
+                <h2>05 — Primary Weapon</h2>
+
                 <div id="weapon-result" class="result">—</div>
-                <div id="weapon-details" class="details"></div>
-                <button id="roll-weapon">Roll Weapon</button>
+
+                <button id="roll-weapon">Roll Primary Weapon</button>
+            </article>
+
+            <!-- 06: Dual Wield -->
+            <article class="category">
+                <h2>06 — Dual Wield</h2>
+
+                <div id="dual-wield-result" class="result">—</div>
+                <div id="dual-wield-details" class="details"></div>
+
+                <button id="roll-dual-wield" disabled>
+                    Roll Dual Wield
+                </button>
+            </article>
+
+            <!-- 07: Secondary Weapon -->
+            <article class="category">
+                <h2>07 — Secondary Weapon</h2>
+
+                <div id="secondary-weapon-result" class="result">—</div>
+
+                <button id="roll-secondary-weapon" disabled>
+                    Roll Secondary Weapon
+                </button>
+            </article>
+
+            <!-- 08: Weapon Magic -->
+            <article class="category">
+                <h2>08 — Weapon Magic</h2>
+
+                <div class="weapon-magic-grid">
+
+                    <!-- Primary Weapon Magic -->
+                    <div class="weapon-magic-card">
+
+                        <h3>Primary Weapon</h3>
+
+                        <div id="primary-magic-weapon" class="weapon-name">
+                            —
+                        </div>
+
+                        <div id="primary-magic-result" class="result">
+                            —
+                        </div>
+
+                        <button id="roll-primary-magic" disabled>
+                            Roll Magic
+                        </button>
+
+                    </div>
+
+                    <!-- Secondary Weapon Magic -->
+                    <div class="weapon-magic-card">
+
+                        <h3>Secondary Weapon</h3>
+
+                        <div id="secondary-magic-weapon" class="weapon-name">
+                            —
+                        </div>
+
+                        <div id="secondary-magic-result" class="result">
+                            —
+                        </div>
+
+                        <button id="roll-secondary-magic" disabled>
+                            Roll Magic
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button id="roll-weapon-magic" disabled>
+                    Roll All Weapon Magic
+                </button>
+
             </article>
 
         </section>
 
-        <!-- Reserved for the interactive dice roller -->
+        <!-- 09: Ability Scores -->
         <section class="ability-section">
-            <h2>Ability Scores</h2>
+
+            <h2>09 — Ability Scores</h2>
+
             <p>Interactive dice roller coming soon.</p>
 
             <div class="ability-grid">
@@ -82,6 +173,7 @@
                 <div class="ability"><h3>WIS</h3><span>—</span></div>
                 <div class="ability"><h3>CHA</h3><span>—</span></div>
             </div>
+
         </section>
 
     </main>
