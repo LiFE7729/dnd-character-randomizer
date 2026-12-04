@@ -5,6 +5,7 @@
 
 :root {
     color-scheme: dark;
+
     --background: #121212;
     --surface: #1e1e1e;
     --border: #363636;
@@ -26,16 +27,19 @@ body {
 }
 
 .container {
-    max-width: 1100px;
+    max-width: 760px;
     margin: auto;
     padding: 32px 20px;
 }
 
-/* Header */
+
+/* ==============================
+   Header
+   ============================== */
 
 header {
     text-align: center;
-    margin-bottom: 32px;
+    margin-bottom: 40px;
 }
 
 header h1 {
@@ -53,60 +57,82 @@ header p {
     margin-top: 20px;
 }
 
-/* Character categories */
+
+/* ==============================
+   Linear character layout
+   ============================== */
 
 .character-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 .category {
     display: flex;
     flex-direction: column;
-    min-height: 200px;
-    padding: 24px;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 240px;
+    padding: 32px 24px;
+
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
+
     text-align: center;
 }
 
-.category h2 {
-    margin: 0 0 20px;
+.category h2,
+.ability-section h2 {
+    margin: 0 0 24px;
     font-size: 16px;
+    font-weight: normal;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 2px;
 }
 
 .result {
-    font-size: 28px;
+    margin: 0 0 16px;
+    font-size: 36px;
     font-weight: bold;
+    color: var(--accent-hover);
     overflow-wrap: anywhere;
-    margin: 0 0 12px;
 }
 
 .details {
-    color: var(--muted);
-    font-size: 13px;
     margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--muted);
 }
 
-.category button {
-    margin-top: auto;
+.details:empty {
+    display: none;
 }
 
-/* Buttons */
+.category > button {
+    min-width: 180px;
+    margin-top: 12px;
+}
+
+
+/* ==============================
+   Buttons
+   ============================== */
 
 button {
     background: var(--accent);
     color: #121212;
+
     border: 1px solid transparent;
     border-radius: 6px;
-    padding: 10px 16px;
+
+    padding: 12px 20px;
     font-size: 14px;
     font-weight: bold;
+
     cursor: pointer;
     transition: background 0.15s;
 }
@@ -119,10 +145,13 @@ button.secondary {
     background: transparent;
     border-color: var(--border);
     color: var(--muted);
+
+    font-size: 12px;
     font-weight: normal;
+    padding: 8px 14px;
 }
 
-button.secondary:hover {
+button.secondary:hover:not(:disabled) {
     background: var(--surface);
     color: var(--text);
 }
@@ -137,14 +166,68 @@ button:focus-visible {
     outline-offset: 3px;
 }
 
-/* Ability scores */
+
+/* ==============================
+   Weapon magic
+   ============================== */
+
+.weapon-magic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.weapon-magic-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 24px 16px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.weapon-magic-card h3 {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.weapon-name {
+    margin-bottom: 12px;
+    font-size: 18px;
+    color: var(--text);
+}
+
+.weapon-magic-card .result {
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+.weapon-magic-card button {
+    margin-top: auto;
+}
+
+
+/* ==============================
+   Ability scores
+   ============================== */
 
 .ability-section {
     margin-top: 24px;
-    padding: 24px;
+    padding: 32px 24px;
+
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
+
+    text-align: center;
 }
 
 .ability-section p {
@@ -159,11 +242,11 @@ button:focus-visible {
 }
 
 .ability {
-    text-align: center;
+    padding: 16px 8px;
+
     background: var(--background);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 16px 8px;
 }
 
 .ability h3 {
@@ -177,24 +260,32 @@ button:focus-visible {
     font-weight: bold;
 }
 
-/* Mobile layout */
 
-@media (max-width: 750px) {
-    .character-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ==============================
+   Mobile layout
+   ============================== */
+
+@media (max-width: 600px) {
+
+    .container {
+        padding: 24px 12px;
+    }
+
+    .category {
+        min-height: 220px;
+        padding: 24px 16px;
+    }
+
+    .result {
+        font-size: 30px;
+    }
+
+    .weapon-magic-grid {
+        grid-template-columns: 1fr;
     }
 
     .ability-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-}
 
-@media (max-width: 450px) {
-    .character-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .container {
-        padding: 20px 12px;
-    }
 }
