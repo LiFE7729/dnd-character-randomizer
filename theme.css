@@ -686,10 +686,6 @@ button.secondary:hover:not(:disabled) {
 
 }
 
-.die .pip {
-
-    background-color: #38271b;
-
 }
 
 .die.discardable {
