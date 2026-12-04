@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="data.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="abilities.js" defer></script>
 </head>
 <body>
 
@@ -158,23 +159,92 @@
 
         </section>
 
-        <!-- 09: Ability Scores -->
-        <section class="ability-section">
 
-            <h2>09 — Ability Scores</h2>
+<!-- 09: Ability Scores -->
+<section class="ability-section">
 
-            <p>Interactive dice roller coming soon.</p>
+    <h2>09 — Ability Scores</h2>
 
-            <div class="ability-grid">
-                <div class="ability"><h3>STR</h3><span>—</span></div>
-                <div class="ability"><h3>DEX</h3><span>—</span></div>
-                <div class="ability"><h3>CON</h3><span>—</span></div>
-                <div class="ability"><h3>INT</h3><span>—</span></div>
-                <div class="ability"><h3>WIS</h3><span>—</span></div>
-                <div class="ability"><h3>CHA</h3><span>—</span></div>
-            </div>
+    <p>Roll 4D6 and discard the lowest die.</p>
 
-        </section>
+    <!-- Interactive dice tray -->
+    <div class="dice-tray">
+
+        <div id="dice-area" class="dice-area"></div>
+
+        <p id="dice-status" aria-live="polite">
+            Add four six-sided dice to begin.
+        </p>
+
+        <div class="dice-controls">
+
+            <button id="add-d6" class="dice-selector">
+                <span class="dice-symbol">⚅</span>
+                + D6
+            </button>
+
+            <span id="dice-count">0 / 4 Dice</span>
+
+            <button id="roll-dice" disabled>
+                Roll Dice
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Current roll total -->
+    <div class="score-result">
+
+        <div>
+            <span id="score-label">Dice Total</span>
+            <div id="dice-total">—</div>
+        </div>
+
+        <button id="keep-score" disabled>
+            Keep Score
+        </button>
+
+    </div>
+
+    <!-- 09: Ability Scores -->
+    <div class="score-pool">
+
+        <h3>Available Scores</h3>
+
+        <p id="pool-count">0 / 6 Scores Rolled</p>
+
+        <div id="available-scores" class="available-scores">
+        </div>
+
+        <p class="instructions">
+            Select an available score, then select an
+            attribute to assign it.
+        </p>
+
+    </div>
+
+    <!-- Ability score assignment -->
+    <div id="ability-grid" class="ability-grid"></div>
+
+    <!-- Assignment controls -->
+    <div class="ability-controls">
+
+        <button id="random-assign" disabled>
+            Randomly Assign Remaining
+        </button>
+
+        <button id="clear-assignments" class="secondary">
+            Clear Assignments
+        </button>
+
+        <button id="reset-scores" class="secondary">
+            Reset Scores
+        </button>
+
+    </div>
+
+</section>
 
     </main>
 
