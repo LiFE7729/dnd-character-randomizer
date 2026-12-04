@@ -789,3 +789,11 @@ Object.entries(abilityActions).forEach(([id, action]) => {
 
 // Initialize the ability score section.
 resetAbilityScores();
+
+
+/* ==============================
+   Roll all ability scores
+   ============================== */
+
+document.getElementById("roll-all-stats")
+    .addEventListener("click", randomizeAllAbilities);
