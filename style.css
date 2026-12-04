@@ -640,3 +640,200 @@ button:focus-visible {
     }
 
 }
+
+/* ==============================
+   Character summary
+   ============================== */
+
+.summary-section {
+    margin-top: 24px;
+    padding: 32px 24px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.summary-section h2 {
+    margin: 0 0 24px;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+
+/* ==============================
+   Character identity
+   ============================== */
+
+.summary-header {
+    padding: 20px 0 32px;
+}
+
+.summary-title {
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--accent-hover);
+    overflow-wrap: anywhere;
+}
+
+.summary-magic {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--accent);
+}
+
+
+/* ==============================
+   Summary information
+   ============================== */
+
+.summary-group {
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+}
+
+.summary-group h3 {
+    margin: 0 0 20px;
+    font-size: 14px;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+
+    text-align: left;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-row span {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.summary-row strong {
+    font-size: 16px;
+    font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==============================
+   Summary ability scores
+   ============================== */
+
+.summary-ability-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.summary-ability {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 20px 8px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.summary-ability-name {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.summary-ability-total {
+    margin-top: 10px;
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--accent-hover);
+}
+
+.summary-ability-modifier {
+    margin-top: 8px;
+    font-size: 18px;
+}
+
+.summary-ability-breakdown {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ==============================
+   Export controls
+   ============================== */
+
+.summary-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.summary-controls button {
+    padding: 14px 20px;
+}
+
+#summary-status {
+    min-height: 18px;
+    margin: 16px 0 0;
+    font-size: 13px;
+    color: var(--accent-hover);
+}
+
+
+/* ==============================
+   Mobile layout
+   ============================== */
+
+@media (max-width: 450px) {
+
+    .summary-section {
+        padding: 24px 12px;
+    }
+
+    .summary-title {
+        font-size: 28px;
+    }
+
+    .summary-ability-grid {
+        gap: 8px;
+    }
+
+    .summary-ability-total {
+        font-size: 28px;
+    }
+
+    .summary-ability-breakdown {
+        font-size: 11px;
+    }
+
+    .summary-row strong {
+        font-size: 14px;
+    }
+
+}
