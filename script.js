@@ -47,6 +47,7 @@ function enableButton(id, enabled) {
    Race randomizer
    ============================== */
 
+
 function rollRace() {
 
     character.race = randomItem(RACES);
@@ -61,6 +62,11 @@ function rollRace() {
         .join(" | ");
 
     display("race-bonuses", bonuses);
+
+    // Recalculate assigned ability scores.
+    if (typeof renderAbilityScores === "function") {
+        renderAbilityScores();
+    }
 }
 
 
@@ -411,6 +417,7 @@ function rollWeaponMagic() {
    Randomize all categories
    ============================== */
 
+
 function randomizeAll() {
 
     rollRace();
@@ -425,12 +432,18 @@ function randomizeAll() {
     rollSecondaryWeapon();
 
     rollWeaponMagic();
+
+    // Generate and assign all six ability scores.
+    if (typeof randomizeAllAbilities === "function") {
+        randomizeAllAbilities();
+    }
 }
 
 
 /* ==============================
    Reset character
    ============================== */
+
 
 function resetAll() {
 
@@ -445,11 +458,16 @@ function resetAll() {
     display("armor-result", "—");
     display("weapon-result", "—");
 
-    // Reset all dependent sections.
+    // Reset dependent character sections.
     updateClassMagic();
     updateDualWield();
     updateSecondaryWeapon();
     updateWeaponMagic();
+
+    // Reset the ability score roller.
+    if (typeof resetAbilityScores === "function") {
+        resetAbilityScores();
+    }
 }
 
 
