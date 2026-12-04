@@ -10,6 +10,8 @@
     <script src="data.js" defer></script>
     <script src="script.js" defer></script>
     <script src="abilities.js" defer></script>
+    <script src="summary.js" defer></script>
+
 </head>
 <body>
 
@@ -243,6 +245,102 @@
         </button>
 
     </div>
+
+</section>
+
+
+<!-- 10: Character Summary -->
+<section id="character-summary" class="summary-section">
+
+    <h2>10 — Character Summary</h2>
+
+    <!-- Character identity -->
+    <div class="summary-header">
+
+        <div id="summary-title" class="summary-title">
+            Your Character
+        </div>
+
+        <div id="summary-class-magic" class="summary-magic">
+            —
+        </div>
+
+    </div>
+
+    <!-- Character information -->
+    <div class="summary-group">
+
+        <h3>Character Information</h3>
+
+        <div class="summary-row">
+            <span>Race</span>
+            <strong id="summary-race">—</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Class</span>
+            <strong id="summary-class">—</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Class Magic</span>
+            <strong id="summary-magic">—</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Armor</span>
+            <strong id="summary-armor">—</strong>
+        </div>
+
+    </div>
+
+    <!-- Character weapons -->
+    <div class="summary-group">
+
+        <h3>Weapons</h3>
+
+        <div class="summary-row">
+            <span>Dual Wield</span>
+            <strong id="summary-dual-wield">—</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Primary Weapon</span>
+            <strong id="summary-primary-weapon">—</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Secondary Weapon</span>
+            <strong id="summary-secondary-weapon">—</strong>
+        </div>
+
+    </div>
+
+    <!-- Final ability scores -->
+    <div class="summary-group">
+
+        <h3>Ability Scores</h3>
+
+        <div id="summary-abilities"
+             class="summary-ability-grid">
+        </div>
+
+    </div>
+
+    <!-- Export controls -->
+    <div class="summary-controls">
+
+        <button id="copy-character" class="secondary">
+            Copy Character Summary
+        </button>
+
+        <button id="download-character">
+            Download Character (.txt)
+        </button>
+
+    </div>
+
+    <p id="summary-status" aria-live="polite"></p>
 
 </section>
 
