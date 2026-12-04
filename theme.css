@@ -686,6 +686,15 @@ button.secondary:hover:not(:disabled) {
 
 }
 
+/* Keep empty pip positions in the grid, but invisible. */
+.die .pip:not(.active) {
+    visibility: hidden;
+    background: transparent;
+}
+
+.die .pip.active {
+    visibility: visible;
+    background: var(--ink);
 }
 
 .die.discardable {
