@@ -353,7 +353,7 @@ button:focus-visible {
 }
 
 .die .pip.active {
-    background: #222222;
+    background-color: #38271b;
 }
 
 /* Dice rolling animation */
