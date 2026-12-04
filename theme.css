@@ -782,3 +782,145 @@ button.secondary:hover:not(:disabled) {
     }
 
 }
+/* ==================================================
+   17 — Realistic tavern textures
+   ================================================== */
+
+/* Tavern tabletop background */
+
+body {
+
+    background-color: var(--oak-dark);
+
+    background-image:
+        radial-gradient(
+            ellipse at center,
+            rgba(0, 0, 0, 0.05),
+            rgba(0, 0, 0, 0.40)
+        ),
+        url("assets/textures/tavern-wood.webp");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+}
+
+
+/* ==================================================
+   18 — Aged leather panel variations
+   ================================================== */
+
+.category,
+.ability-section {
+
+    --leather-texture:
+        url("assets/textures/aged-leather-01.webp");
+
+    background-color: var(--surface);
+
+    background-image:
+        linear-gradient(
+            rgba(20, 12, 7, 0.25),
+            rgba(20, 12, 7, 0.40)
+        ),
+        var(--leather-texture);
+
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+
+}
+
+
+/* Original leather */
+
+.category:nth-child(3n + 1) {
+
+    --leather-texture:
+        url("assets/textures/aged-leather-01.webp");
+
+}
+
+
+/* Creased leather */
+
+.category:nth-child(3n + 2) {
+
+    --leather-texture:
+        url("assets/textures/aged-leather-02.webp");
+
+}
+
+
+/* Scratched leather */
+
+.category:nth-child(3n) {
+
+    --leather-texture:
+        url("assets/textures/aged-leather-03.webp");
+
+}
+
+
+/* Ability score panel */
+
+.ability-section {
+
+    --leather-texture:
+        url("assets/textures/aged-leather-02.webp");
+
+}
+
+
+/* ==================================================
+   19 — Aged parchment journal
+   ================================================== */
+
+.summary-section {
+
+    background-color: var(--parchment);
+
+    background-image:
+        linear-gradient(
+            rgba(255, 240, 205, 0.15),
+            rgba(255, 240, 205, 0.15)
+        ),
+        url("assets/textures/aged-parchment.webp");
+
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    padding: 40px 32px;
+
+    border: 1px solid #79563a;
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.50);
+
+}
+
+
+/* ==================================================
+   20 — Mobile texture adjustments
+   ================================================== */
+
+@media (max-width: 600px) {
+
+    body {
+
+        background-attachment: scroll;
+        background-size: auto 100vh;
+        background-repeat: repeat-y;
+
+    }
+
+    .summary-section {
+
+        padding: 32px 20px;
+
+    }
+
+}
