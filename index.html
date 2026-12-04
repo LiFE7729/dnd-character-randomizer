@@ -33,8 +33,10 @@
             </div>
         </header>
 
-        <section class="character-grid">
+<div class="page-layout">
+    <div class="randomizer-column">
 
+        <section class="character-grid">
             <!-- 01: Race -->
             <article class="category">
                 <h2>01 — Race</h2>
@@ -168,6 +170,15 @@
     <h2>09 — Ability Scores</h2>
 
     <p>Roll 4D6 and discard the lowest die.</p>
+<div class="quick-roll-controls">
+
+    <button id="roll-all-stats" class="secondary">
+        Roll All Stats
+    </button>
+
+    <p>Automatically roll and assign all six ability scores.</p>
+
+</div>
 
     <!-- Interactive dice tray -->
     <div class="dice-tray">
@@ -249,7 +260,10 @@
 </section>
 
 
-<!-- 10: Character Summary -->
+    </div><!-- End randomizer column -->
+
+<!-- Character Summary -->
+
 <section id="character-summary" class="summary-section">
 
     <h2>10 — Character Summary</h2>
@@ -344,7 +358,9 @@
 
 </section>
 
-    </main>
+</div><!-- End page layout -->
+
+</main>
 
 </body>
 </html>
