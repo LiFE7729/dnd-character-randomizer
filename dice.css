@@ -1,0 +1,294 @@
+
+/* ==================================================
+   THE ADVENTURER'S TAVERN
+   3D Dice Styling
+   ================================================== */
+
+
+/* ==================================================
+   01 — Dice tray
+   ================================================== */
+
+.dice-area {
+    gap: 24px;
+    min-height: 150px;
+    padding: 30px 8px 16px;
+    perspective: none;
+}
+
+
+/* ==================================================
+   02 — Individual dice container
+   ================================================== */
+
+.die.die-3d {
+
+    --die-size: 58px;
+
+    position: relative;
+    display: block;
+
+    width: var(--die-size);
+    height: calc(var(--die-size) + 20px);
+
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+
+    background: transparent;
+    box-shadow: none;
+
+    perspective: 450px;
+    overflow: visible;
+
+    transition: opacity 200ms ease;
+
+}
+
+.die.die-3d:hover:not(:disabled),
+.die.die-3d:active:not(:disabled) {
+
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+
+}
+
+.die.die-3d:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+
+/* ==================================================
+   03 — Three-dimensional cube
+   ================================================== */
+
+.dice-cube {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: var(--die-size);
+    height: var(--die-size);
+
+    transform-style: preserve-3d;
+
+    transform:
+        rotateX(-12deg)
+        rotateY(15deg);
+
+    pointer-events: none;
+
+}
+
+
+/* ==================================================
+   04 — Ivory dice faces
+   ================================================== */
+
+.dice-face {
+
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+
+    padding: 9px;
+    gap: 4px;
+
+    background: linear-gradient(
+        145deg,
+        #fff4db,
+        #d6bc8d
+    );
+
+    border: 1px solid #b69a6c;
+    border-radius: 5px;
+
+    box-shadow:
+        inset 2px 2px 4px rgba(255, 255, 255, 0.55),
+        inset -2px -2px 4px rgba(121, 86, 58, 0.25);
+
+    backface-visibility: hidden;
+
+}
+
+
+/* ==================================================
+   05 — Cube face positioning
+   ================================================== */
+
+/* Front — One */
+
+.dice-face[data-value="1"] {
+    transform: translateZ(calc(var(--die-size) / 2));
+}
+
+/* Back — Six */
+
+.dice-face[data-value="6"] {
+    transform:
+        rotateY(180deg)
+        translateZ(calc(var(--die-size) / 2));
+}
+
+/* Right — Three */
+
+.dice-face[data-value="3"] {
+    transform:
+        rotateY(90deg)
+        translateZ(calc(var(--die-size) / 2));
+}
+
+/* Left — Four */
+
+.dice-face[data-value="4"] {
+    transform:
+        rotateY(-90deg)
+        translateZ(calc(var(--die-size) / 2));
+}
+
+/* Top — Two */
+
+.dice-face[data-value="2"] {
+    transform:
+        rotateX(90deg)
+        translateZ(calc(var(--die-size) / 2));
+}
+
+/* Bottom — Five */
+
+.dice-face[data-value="5"] {
+    transform:
+        rotateX(-90deg)
+        translateZ(calc(var(--die-size) / 2));
+}
+
+
+/* ==================================================
+   06 — Dice pips
+   ================================================== */
+
+.dice-face .dice-pip {
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    visibility: hidden;
+
+}
+
+.dice-face .dice-pip.active {
+
+    visibility: visible;
+
+    background: radial-gradient(
+        circle at 60% 70%,
+        #63432d,
+        #27170e
+    );
+
+    box-shadow:
+        inset 1px 1px 2px rgba(0, 0, 0, 0.45);
+
+}
+
+
+/* ==================================================
+   07 — Dice shadows
+   ================================================== */
+
+.dice-shadow {
+
+    position: absolute;
+
+    bottom: 0;
+    left: 5%;
+
+    width: 90%;
+    height: 12px;
+
+    background: rgba(0, 0, 0, 0.65);
+
+    border-radius: 50%;
+    filter: blur(5px);
+
+    pointer-events: none;
+
+}
+
+
+/* ==================================================
+   08 — Lowest die selection
+   ================================================== */
+
+.die.die-3d.discardable {
+    cursor: pointer;
+}
+
+.die.die-3d.discardable:hover,
+.die.die-3d:focus-visible {
+
+    outline: 2px solid var(--brass);
+    outline-offset: 5px;
+
+}
+
+.die.die-3d.dropped {
+
+    opacity: 0.35;
+    transform: scale(0.85);
+
+}
+
+.die.die-3d.dropped .dice-shadow {
+    opacity: 0.2;
+}
+
+
+/* ==================================================
+   09 — Mobile adjustments
+   ================================================== */
+
+@media (max-width: 450px) {
+
+    .dice-area {
+
+        gap: 14px;
+        padding: 24px 4px 12px;
+
+    }
+
+    .die.die-3d {
+        --die-size: 44px;
+    }
+
+    .dice-face {
+
+        padding: 6px;
+        gap: 3px;
+
+    }
+
+}
+
+
+/* ==================================================
+   10 — Reduced motion accessibility
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .die.die-3d {
+        transition: none;
+    }
+
+}
