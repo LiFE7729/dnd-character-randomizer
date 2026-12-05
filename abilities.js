@@ -8,16 +8,6 @@ const ABILITIES = [
     "INT", "WIS", "CHA"
 ];
 
-// Pip positions for each D6 face.
-const DICE_FACES = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8]
-};
-
 
 /* ==============================
    Ability score state
@@ -44,7 +34,6 @@ const abilityState = {
 
 // Prevent old animations from interfering after reset.
 let animationVersion = 0;
-let animationTimers = [];
 
 
 /* ==============================
@@ -213,14 +202,12 @@ function addD6() {
 
 
 /* ==============================
-   Animated dice rolling
+   Animated 3D dice rolling
    ============================== */
-
 
 async function rollAbilityDice() {
 
     // Verify that the dice are ready to roll.
-
     if (
         abilityState.diceCount !== 4 ||
         abilityState.rolling ||
@@ -230,34 +217,26 @@ async function rollAbilityDice() {
         return;
     }
 
-
     abilityState.rolling = true;
     abilityState.droppedDie = null;
 
     const version = ++animationVersion;
 
-
     // Generate the actual results before animation.
-
     const finalValues = Array.from(
         { length: 4 },
         rollD6
     );
 
-
     renderDice();
     updateDiceControls();
 
-
     // Retrieve the four constructed 3D dice.
-
     const dice = Array.from(
         document.querySelectorAll("#dice-area .die")
     );
 
-
     // Animate each die independently.
-
     await Promise.all(
 
         dice.map((die, index) => {
@@ -272,119 +251,22 @@ async function rollAbilityDice() {
 
     );
 
-
     // Prevent an interrupted roll from restoring
     // old results after the player resets.
-
     if (version !== animationVersion) {
         return;
     }
 
-
     // Pass the completed results back to the
     // existing ability score system.
-
     finishDiceRoll(finalValues);
 
-}
-
-
-    if (
-        abilityState.diceCount !== 4 ||
-        abilityState.rolling ||
-        abilityState.diceValues.length > 0 ||
-        abilityState.scores.length >= 6
-    ) {
-        return;
-    }
-
-    abilityState.rolling = true;
-    abilityState.droppedDie = null;
-
-    const version = ++animationVersion;
-
-    // Generate final results before animation begins.
-    const finalValues = Array.from(
-        { length: 4 },
-        rollD6
-    );
-
-    renderDice();
-    updateDiceControls();
-
-    const dice = document.querySelectorAll(
-        "#dice-area .die"
-    );
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    // Respect reduced-motion accessibility settings.
-    if (reducedMotion) {
-
-        finishDiceRoll(finalValues);
-        return;
-
-    }
-
-    dice.forEach((die, index) => {
-
-        die.classList.add("rolling");
-
-        die.style.animationDelay = `${index * 55}ms`;
-
-        // Rapidly cycle through temporary dice faces.
-        const interval = setInterval(() => {
-
-            renderDiceFace(die, rollD6());
-
-        }, 80);
-
-        animationTimers.push(interval);
-
-        // Each die settles at a different time.
-        const timeout = setTimeout(() => {
-
-            clearInterval(interval);
-
-            if (version !== animationVersion) {
-                return;
-            }
-
-            die.classList.remove("rolling");
-
-            renderDiceFace(
-                die,
-                finalValues[index]
-            );
-
-        }, 650 + index * 140);
-
-        animationTimers.push(timeout);
-
-    });
-
-    // Complete the roll after all four dice settle.
-    const finishTimer = setTimeout(() => {
-
-        if (version !== animationVersion) {
-            return;
-        }
-
-        finishDiceRoll(finalValues);
-
-    }, 1150);
-
-    animationTimers.push(finishTimer);
 }
 
 function finishDiceRoll(values) {
 
     abilityState.diceValues = values;
     abilityState.rolling = false;
-
-    animationTimers = [];
 
     renderDice();
     updateDiceControls();
@@ -772,13 +654,6 @@ function resetAbilityScores() {
     // Cancel active 3D dice animations.
     cancel3DDiceAnimations();
 
-    animationTimers.forEach(timer => {
-        clearInterval(timer);
-        clearTimeout(timer);
-    });
-
-    animationTimers = [];
-
     abilityState.diceCount = 0;
     abilityState.diceValues = [];
     abilityState.droppedDie = null;
@@ -795,11 +670,6 @@ function resetAbilityScores() {
     updateDiceControls();
     renderAbilityScores();
 }
-
-
-/* ==============================
-   Quick randomize all abilities
-   ============================== */
 
 
 /* ==============================
