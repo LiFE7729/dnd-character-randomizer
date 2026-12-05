@@ -125,33 +125,12 @@ function shuffleScores(array) {
 /* ==============================
    Dice rendering
    ============================== */
+
 function renderDiceFace(element, value) {
 
+    // Construct the three-dimensional die.
     create3DDie(element, value);
 
-}
-
-    element.innerHTML = "";
-
-    const activePips = DICE_FACES[value];
-
-    for (let i = 0; i < 9; i++) {
-
-        const pip = document.createElement("span");
-
-        pip.className = "pip";
-
-        if (activePips.includes(i)) {
-            pip.classList.add("active");
-        }
-
-        element.appendChild(pip);
-    }
-
-    element.setAttribute(
-        "aria-label",
-        `Die showing ${value}`
-    );
 }
 
 function renderDice() {
@@ -175,6 +154,7 @@ function renderDice() {
 
         renderDiceFace(die, value);
 
+        // Only allow the lowest-value dice to be discarded.
         const discardable =
             !abilityState.rolling &&
             abilityState.diceValues.length === 4 &&
@@ -192,6 +172,7 @@ function renderDice() {
 
         }
 
+        // Visually identify the discarded die.
         if (abilityState.droppedDie === i) {
 
             die.classList.add("dropped");
