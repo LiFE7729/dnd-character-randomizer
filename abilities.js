@@ -125,8 +125,11 @@ function shuffleScores(array) {
 /* ==============================
    Dice rendering
    ============================== */
-
 function renderDiceFace(element, value) {
+
+    create3DDie(element, value);
+
+}
 
     element.innerHTML = "";
 
@@ -232,7 +235,78 @@ function addD6() {
    Animated dice rolling
    ============================== */
 
-function rollAbilityDice() {
+
+async function rollAbilityDice() {
+
+    // Verify that the dice are ready to roll.
+
+    if (
+        abilityState.diceCount !== 4 ||
+        abilityState.rolling ||
+        abilityState.diceValues.length > 0 ||
+        abilityState.scores.length >= 6
+    ) {
+        return;
+    }
+
+
+    abilityState.rolling = true;
+    abilityState.droppedDie = null;
+
+    const version = ++animationVersion;
+
+
+    // Generate the actual results before animation.
+
+    const finalValues = Array.from(
+        { length: 4 },
+        rollD6
+    );
+
+
+    renderDice();
+    updateDiceControls();
+
+
+    // Retrieve the four constructed 3D dice.
+
+    const dice = Array.from(
+        document.querySelectorAll("#dice-area .die")
+    );
+
+
+    // Animate each die independently.
+
+    await Promise.all(
+
+        dice.map((die, index) => {
+
+            return animate3DDie(
+                die,
+                finalValues[index],
+                index
+            );
+
+        })
+
+    );
+
+
+    // Prevent an interrupted roll from restoring
+    // old results after the player resets.
+
+    if (version !== animationVersion) {
+        return;
+    }
+
+
+    // Pass the completed results back to the
+    // existing ability score system.
+
+    finishDiceRoll(finalValues);
+
+}
+
 
     if (
         abilityState.diceCount !== 4 ||
@@ -711,8 +785,11 @@ function clearAbilityAssignments() {
 
 function resetAbilityScores() {
 
-    // Cancel any active dice animations.
+    // Invalidate any unfinished dice rolls.
     animationVersion++;
+
+    // Cancel active 3D dice animations.
+    cancel3DDiceAnimations();
 
     animationTimers.forEach(timer => {
         clearInterval(timer);
