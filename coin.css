@@ -1,0 +1,290 @@
+/* =========================================
+   THE COIN OF FATE
+   Version 1.1
+   ========================================= */
+
+/* Floating coin launcher */
+#coin-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+
+    width: 76px;
+    height: 76px;
+    padding: 8px;
+
+    display: grid;
+    place-items: center;
+
+    background: radial-gradient(
+        circle,
+        #50321e,
+        #241810
+    );
+
+    border: 1px solid var(--brass);
+    border-radius: 50%;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+}
+
+#coin-toggle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+#coin-toggle:hover {
+    filter: brightness(1.15);
+}
+
+
+/* =========================================
+   Floating Coin Interface
+   ========================================= */
+
+#coin-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 116px;
+    z-index: 1001;
+
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    padding: 24px 20px;
+
+    color: var(--text);
+    text-align: center;
+
+    background-color: var(--surface);
+    background-image:
+        linear-gradient(
+            rgba(20, 12, 7, 0.25),
+            rgba(20, 12, 7, 0.40)
+        ),
+        url("assets/textures/aged-leather-02.webp");
+
+    background-size: 100% 100%;
+    border: 1px solid var(--brass);
+    border-radius: 5px;
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        inset 0 0 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Ensure collapsed panel stays hidden */
+#coin-panel[hidden] {
+    display: none;
+}
+
+/* Panel heading */
+#coin-panel h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-heading);
+    font-size: 17px;
+    letter-spacing: 2px;
+    color: var(--brass);
+}
+
+/* Decorative brass corners */
+#coin-panel::before,
+#coin-panel::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-style: solid;
+    border-color: var(--brass);
+    pointer-events: none;
+}
+
+#coin-panel::before {
+    top: 7px;
+    left: 7px;
+    border-width: 2px 0 0 2px;
+}
+
+#coin-panel::after {
+    bottom: 7px;
+    right: 7px;
+    border-width: 0 2px 2px 0;
+}
+
+
+/* =========================================
+   Coin Animation Arena
+   ========================================= */
+
+.coin-arena {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    height: 270px;
+    padding-bottom: 28px;
+
+    box-sizing: border-box;
+    perspective: 650px;
+}
+
+/* Controls vertical movement independently */
+.coin-flight {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    transform-style: preserve-3d;
+    z-index: 2;
+}
+
+/* Controls diagonal tilt */
+.coin-tilt {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+/* Controls constant-speed rotation */
+.coin-body {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+/* Shared coin face styling */
+.coin-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.coin-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Front face */
+.coin-heads {
+    transform: translateZ(2px);
+}
+
+/* Reverse face */
+.coin-tails {
+    transform: rotateX(180deg) translateZ(2px);
+}
+
+/* Simulated metallic thickness */
+.coin-edge {
+    position: absolute;
+    inset: 0;
+
+    background-image: url("assets/coin/coin-heads.webp");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    filter: brightness(0.65);
+}
+
+.coin-edge:nth-child(1) {
+    transform: translateZ(-1px);
+}
+
+.coin-edge:nth-child(2) {
+    transform: translateZ(0);
+}
+
+.coin-edge:nth-child(3) {
+    transform: translateZ(1px);
+}
+
+/* Dynamic shadow underneath the coin */
+.coin-shadow {
+    position: absolute;
+    bottom: 18px;
+
+    width: 100px;
+    height: 18px;
+
+    background: rgba(0, 0, 0, 0.65);
+    border-radius: 50%;
+    filter: blur(7px);
+
+    pointer-events: none;
+}
+
+
+/* =========================================
+   Result and Controls
+   ========================================= */
+
+#coin-result {
+    min-height: 34px;
+    margin: 0 0 18px;
+
+    font-family: var(--font-heading);
+    font-size: 26px;
+    color: var(--accent-hover);
+}
+
+#flip-coin {
+    padding: 12px 30px;
+}
+
+.coin-note {
+    margin: 18px 0 0;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--muted);
+}
+
+
+/* =========================================
+   Mobile Layout
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    #coin-toggle {
+        right: 12px;
+        bottom: 12px;
+        width: 60px;
+        height: 60px;
+    }
+
+    #coin-panel {
+        right: 12px;
+        bottom: 88px;
+        width: 300px;
+        max-height: calc(100dvh - 104px);
+        padding: 20px 16px;
+    }
+
+}
+
+
+/* =========================================
+   Reduced Motion Accessibility
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #coin-toggle,
+    #flip-coin {
+        transition: none;
+    }
+
+}
