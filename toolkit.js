@@ -11,7 +11,8 @@ const toolkitPanel =
 
 /* Register individual utility panels */
 const toolkitUtilities = {
-    coin: document.getElementById("coin-panel")
+    coin: document.getElementById("coin-panel"),
+    pouch: document.getElementById("pouch-panel")
 };
 
 /* Track the currently open panel */
