@@ -2,7 +2,7 @@
 /* =========================================
    DICE POUCH
    Version 1.3
-   3D D20 Integration
+   3D D20 and Selective Rolling
    ========================================= */
 
 const POUCH_MAX_DICE = 12;
@@ -30,10 +30,13 @@ const pouchSelector = document.getElementById("pouch-selector");
 const pouchTray = document.getElementById("pouch-tray");
 const pouchCount = document.getElementById("pouch-count");
 const pouchTotal = document.getElementById("pouch-total");
+const pouchTotalLabel = document.getElementById("pouch-total-label");
 const pouchFormula = document.getElementById("pouch-formula");
 const pouchStatus = document.getElementById("pouch-status");
+
 const pouchRollButton = document.getElementById("pouch-roll");
 const pouchClearButton = document.getElementById("pouch-clear");
+const pouchRerollButton = document.getElementById("pouch-reroll");
 
 
 /* =========================================
@@ -185,7 +188,7 @@ function renderPouchSelector() {
 }
 
 
-/* Add a die to the pouch */
+/* Add a die without clearing previous results */
 
 function addPouchDie(sides) {
 
@@ -202,16 +205,12 @@ function addPouchDie(sides) {
         value: null
     });
 
-    /* A changed selection requires a new roll */
-
-    resetPouchResults();
-
     renderDicePouch();
 
 }
 
 
-/* Remove an individual die */
+/* Remove only the selected die */
 
 function removePouchDie(index) {
 
@@ -223,34 +222,47 @@ function removePouchDie(index) {
         return;
     }
 
-    // Remove only the selected die.
     pouchState.dice.splice(index, 1);
 
-    // Preserve remaining dice results and recalculate total.
     renderDicePouch();
-
-}
-
-/* Reset previous results without removing dice */
-
-function resetPouchResults() {
-
-    pouchState.dice.forEach(die => {
-
-        die.value = null;
-
-    });
 
 }
 
 
 /* =========================================
-   Rolling and Clearing Dice
+   Dice State Helpers
    ========================================= */
 
-/* Roll every selected die independently */
+/* Count dice awaiting their first roll */
 
-async function rollPouchDice() {
+function getPouchUnrolledCount() {
+
+    return pouchState.dice.filter(
+        die => die.value === null
+    ).length;
+
+}
+
+
+/* Count dice with existing results */
+
+function getPouchRolledCount() {
+
+    return pouchState.dice.filter(
+        die => die.value !== null
+    ).length;
+
+}
+
+
+/* =========================================
+   Selective Rolling
+   ========================================= */
+
+/* Roll only unrolled dice unless rerollAll
+   is explicitly enabled. */
+
+async function rollPouchDice(rerollAll = false) {
 
     if (
         pouchState.rolling ||
@@ -259,19 +271,44 @@ async function rollPouchDice() {
         return;
     }
 
+
+    /* Identify which dice should be rolled */
+
+    const targets = pouchState.dice
+
+        .map((die, index) => ({
+            die: die,
+            index: index
+        }))
+
+        .filter(item =>
+            rerollAll || item.die.value === null
+        )
+
+        .map(item => ({
+
+            index: item.index,
+            sides: item.die.sides,
+
+            value:
+                Math.floor(
+                    Math.random() * item.die.sides
+                ) + 1
+
+        }));
+
+
+    /* Nothing new to roll */
+
+    if (targets.length === 0) {
+        return;
+    }
+
+
     pouchState.rolling = true;
 
 
-    /* Determine all final results before animation */
-
-    const values = pouchState.dice.map(die =>
-
-        Math.floor(Math.random() * die.sides) + 1
-
-    );
-
-
-    /* Lock controls during the roll */
+    /* Lock controls during animation */
 
     pouchTray.classList.add("pouch-rolling");
 
@@ -291,9 +328,21 @@ async function rollPouchDice() {
 
     pouchRollButton.disabled = true;
     pouchClearButton.disabled = true;
+    pouchRerollButton.disabled = true;
 
-    pouchTotal.textContent = "...";
-    pouchStatus.textContent = "Rolling dice...";
+
+    /* Preserve the existing subtotal during
+       selective rolls. */
+
+    if (rerollAll) {
+
+        pouchTotal.textContent = "...";
+
+    }
+
+    pouchStatus.textContent = rerollAll
+        ? "Rerolling all dice..."
+        : "Rolling new dice...";
 
 
     try {
@@ -307,23 +356,37 @@ async function rollPouchDice() {
         );
 
 
-        /* Animate the supported 3D dice */
+        /* Animate only the selected roll targets */
 
-        await Promise.all(
+        const animations = targets.map(
+            async (target, animationIndex) => {
 
-            pouchState.dice.map((die, index) => {
+                const button = buttons[target.index];
+
+                /* Hide the previous result for
+                   dice currently being rolled. */
+
+                const result = button.querySelector(
+                    ".pouch-die-value"
+                );
+
+                if (result) {
+                    result.textContent = "...";
+                }
+
 
                 /* Three-dimensional D20 */
 
-                if (die.sides === 20) {
+                if (target.sides === 20) {
 
-                    const canvas = buttons[index]
-                        .querySelector("canvas");
+                    const canvas = button.querySelector(
+                        "canvas"
+                    );
 
-                    return PolyhedralDice.animateD20(
+                    await PolyhedralDice.animateD20(
                         canvas,
-                        values[index],
-                        index
+                        target.value,
+                        animationIndex
                     );
 
                 }
@@ -332,26 +395,38 @@ async function rollPouchDice() {
                 /* Other dice remain instantaneous
                    until their geometry is implemented. */
 
-                return Promise.resolve();
-
-            })
-
+            }
         );
 
-    } catch (error) {
 
-        console.warn(
-            "Dice Pouch animation interrupted.",
-            error
-        );
+        /* Wait for all animations, even if
+           an individual animation fails. */
+
+        const animationResults =
+            await Promise.allSettled(animations);
+
+        animationResults.forEach(result => {
+
+            if (result.status === "rejected") {
+
+                console.warn(
+                    "Dice Pouch animation interrupted.",
+                    result.reason
+                );
+
+            }
+
+        });
 
     } finally {
 
-        /* Preserve the correct results */
+        /* Update only the dice that were rolled.
+           All other results remain untouched. */
 
-        pouchState.dice.forEach((die, index) => {
+        targets.forEach(target => {
 
-            die.value = values[index];
+            pouchState.dice[target.index].value =
+                target.value;
 
         });
 
@@ -365,6 +440,15 @@ async function rollPouchDice() {
         renderDicePouch();
 
     }
+
+}
+
+
+/* Roll every die in the tray */
+
+function rerollAllPouchDice() {
+
+    return rollPouchDice(true);
 
 }
 
@@ -412,20 +496,22 @@ function getPouchFormula() {
 }
 
 
-/* Calculate the combined result */
+/* Calculate the total of all rolled dice.
+   Unrolled dice do not contribute. */
 
 function getPouchTotal() {
 
-    if (
-        pouchState.dice.length === 0 ||
-        pouchState.dice.some(die => die.value === null)
-    ) {
+    if (getPouchRolledCount() === 0) {
         return null;
     }
 
     return pouchState.dice.reduce(
-        (total, die) => total + die.value,
+
+        (total, die) =>
+            total + (die.value ?? 0),
+
         0
+
     );
 
 }
@@ -440,6 +526,10 @@ function renderDicePouch() {
     pouchTray.innerHTML = "";
 
     const count = pouchState.dice.length;
+
+    const unrolledCount = getPouchUnrolledCount();
+
+    const rolledCount = getPouchRolledCount();
 
 
     /* Empty tray message */
@@ -470,6 +560,16 @@ function renderDicePouch() {
             button.title = `Remove D${die.sides}`;
 
             button.disabled = pouchState.rolling;
+
+
+            /* Identify unrolled dice */
+
+            if (die.value === null) {
+
+                button.classList.add("pouch-unrolled");
+
+            }
+
 
             button.setAttribute(
 
@@ -582,6 +682,15 @@ function renderDicePouch() {
         total === null ? "—" : total;
 
 
+    /* Distinguish partial and completed totals */
+
+    pouchTotalLabel.textContent =
+
+        unrolledCount > 0 && rolledCount > 0
+            ? "Current Total"
+            : "Roll Total";
+
+
     /* Enforce the maximum dice limit */
 
     pouchSelector.querySelectorAll(
@@ -599,21 +708,46 @@ function renderDicePouch() {
     /* Update control availability */
 
     pouchRollButton.disabled =
-        pouchState.rolling || count === 0;
+        pouchState.rolling || unrolledCount === 0;
 
     pouchClearButton.disabled =
         pouchState.rolling || count === 0;
 
+    pouchRerollButton.disabled =
+        pouchState.rolling || rolledCount === 0;
+
 
     /* Display tray status */
 
-    pouchStatus.textContent =
+    const messages = [];
 
-        pouchState.rolling
-            ? "Rolling dice..."
-            : count >= POUCH_MAX_DICE
-                ? "Your dice tray is full."
-                : "";
+    if (pouchState.rolling) {
+
+        messages.push("Rolling dice...");
+
+    } else {
+
+        if (count >= POUCH_MAX_DICE) {
+
+            messages.push("Your dice tray is full.");
+
+        }
+
+        if (unrolledCount > 0) {
+
+            messages.push(
+
+                unrolledCount === 1
+                    ? "1 die awaiting roll."
+                    : `${unrolledCount} dice awaiting roll.`
+
+            );
+
+        }
+
+    }
+
+    pouchStatus.textContent = messages.join(" ");
 
 }
 
@@ -622,10 +756,25 @@ function renderDicePouch() {
    Event Listeners
    ========================================= */
 
-pouchRollButton.addEventListener(
-    "click",
-    rollPouchDice
-);
+/* Roll only newly added dice */
+
+pouchRollButton.addEventListener("click", function () {
+
+    rollPouchDice(false);
+
+});
+
+
+/* Reroll every selected die */
+
+pouchRerollButton.addEventListener("click", function () {
+
+    rerollAllPouchDice();
+
+});
+
+
+/* Clear the dice tray */
 
 pouchClearButton.addEventListener(
     "click",
