@@ -318,6 +318,40 @@ function createPouchDieSVG(sides, value) {
 }
 
 /* =========================================
+   Numbered 3D D6 Construction
+   ========================================= */
+
+function createPouchD6(value = 6) {
+
+    /* Reserve the same visual space as
+       the other three-dimensional dice. */
+
+    const stage = document.createElement("span");
+
+    stage.className = "pouch-cube-stage";
+
+    stage.setAttribute("aria-hidden", "true");
+
+
+    /* Create an independent cube container. */
+
+    const container = document.createElement("span");
+
+    container.className = "pouch-cube-container";
+
+
+    /* Reuse the existing numbered D6 engine. */
+
+    create3DDie(container, value);
+
+    stage.appendChild(container);
+
+    return stage;
+
+}
+
+
+/* =========================================
    Dice Selection
    ========================================= */
 
@@ -535,25 +569,44 @@ async function rollPouchDice(rerollAll = false) {
                 }
 
 
-                /* Animate supported polyhedral dice */
 
-                if (PolyhedralDice.supports(target.sides)) {
+/* Animate the numbered D6 using
+   our existing cube engine. */
 
-                    const canvas = button.querySelector(
-                        "canvas"
-                    );
+if (target.sides === 6) {
 
-                    await PolyhedralDice.animateDie(
-                        canvas,
-                        target.value,
-                        animationIndex
-                    );
+    const container = button.querySelector(
+        ".pouch-cube-container"
+    );
 
-                }
+    await animate3DDie(
+        container,
+        target.value,
+        animationIndex % 3
+    );
+
+}
 
 
-                /* D6 and D100 remain instantaneous
-                   until their geometry is implemented. */
+/* Animate supported polyhedral dice. */
+
+else if (PolyhedralDice.supports(target.sides)) {
+
+    const canvas = button.querySelector(
+        "canvas"
+    );
+
+    await PolyhedralDice.animateDie(
+        canvas,
+        target.value,
+        animationIndex
+    );
+
+}
+
+
+/* D100 remains instantaneous until
+   percentile dice are implemented. */
 
             }
         );
@@ -761,27 +814,52 @@ function renderDicePouch() {
 
                 const canvas = PolyhedralDice.createDie(
                     die.sides,
-                    die.value ?? die.sides
-                );
 
-                button.appendChild(canvas);
+/* Render the numbered three-dimensional D6. */
 
-            } else {
+if (die.sides === 6) {
 
-                /* Retain SVG artwork for D6 and D100 */
+    const cube = createPouchD6(
+        die.value ?? 6
+    );
 
-                button.insertAdjacentHTML(
+    button.appendChild(cube);
 
-                    "beforeend",
+}
 
-                    createPouchDieSVG(
-                        die.sides,
-                        die.value ?? "?"
-                    )
 
-                );
+/* Render supported polyhedral dice. */
 
-            }
+else if (PolyhedralDice.supports(die.sides)) {
+
+    const canvas = PolyhedralDice.createDie(
+        die.sides,
+        die.value ?? die.sides
+    );
+
+    button.appendChild(canvas);
+
+}
+
+
+/* Retain SVG artwork for the D100
+   until percentile dice are implemented. */
+
+else {
+
+    button.insertAdjacentHTML(
+
+        "beforeend",
+
+        createPouchDieSVG(
+            die.sides,
+            die.value ?? "?"
+        )
+
+    );
+
+}
+
 
 
             /* Individual result */
