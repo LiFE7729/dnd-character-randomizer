@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="dice.css">
 <link rel="stylesheet" href="coin.css">
 <link rel="stylesheet" href="toolkit.css">
+<link rel="stylesheet" href="pouch.css">
 
 <script src="data.js" defer></script>
 <script src="script.js" defer></script>
@@ -27,6 +28,7 @@
 <script src="summary.js" defer></script>
 <script src="coin.js" defer></script>
 <script src="toolkit.js" defer></script>
+<script src="pouch.js" defer></script>
 
 </head>
 <body>
@@ -412,7 +414,7 @@
     type="button"
     aria-label="Open the Tavern's Toolkit"
     aria-expanded="false"
-    aria-controls="toolkit-panel coin-panel"
+    aria-controls="toolkit-panel coin-panel pouch-panel"
     title="The Tavern's Toolkit"
 >
 
@@ -510,6 +512,75 @@
             >&#8250;</span>
 
         </button>
+
+
+<!-- Dice Pouch -->
+<button
+    type="button"
+    class="toolkit-item"
+    data-toolkit-open="pouch"
+>
+
+    <span class="toolkit-icon">
+
+        <svg
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+        >
+
+            <!-- D20 Silhouette -->
+            <polygon
+                points="50,5 90,27 90,73 50,95 10,73 10,27"
+                fill="#91613a"
+                stroke="#d9a450"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+            />
+
+            <!-- Dice Faces -->
+            <path
+                d="M50 5L25 33H75Z
+                   M25 33L50 77L75 33
+                   M10 27L25 33L10 73
+                   L50 77L90 73L75 33L90 27
+                   M50 77V95"
+                fill="none"
+                stroke="#d9a450"
+                stroke-width="1.5"
+            />
+
+            <text
+                x="50"
+                y="56"
+                font-family="Georgia, serif"
+                font-size="23"
+                font-weight="bold"
+                text-anchor="middle"
+                fill="#eedcc0"
+            >20</text>
+
+        </svg>
+
+    </span>
+
+    <span class="toolkit-item-text">
+
+        <span class="toolkit-item-title">
+            Dice Pouch
+        </span>
+
+        <span class="toolkit-item-description">
+            Roll your own dice
+        </span>
+
+    </span>
+
+    <span
+        class="toolkit-arrow"
+        aria-hidden="true"
+    >&#8250;</span>
+
+</button>
 
 
         <!-- Official Character Sheets -->
@@ -656,6 +727,114 @@
 >
     &#8592; Back to Toolkit
 </button>
+
+</section>
+
+
+<!-- =====================================
+     DICE POUCH
+     ===================================== -->
+
+<section
+    id="pouch-panel"
+    aria-labelledby="pouch-heading"
+    hidden
+>
+
+    <h2 id="pouch-heading">
+        Dice Pouch
+    </h2>
+
+    <p class="pouch-description">
+        Select dice to add to your roll.
+    </p>
+
+
+    <!-- Available Dice Types -->
+    <div
+        id="pouch-selector"
+        class="pouch-selector"
+    ></div>
+
+
+    <!-- Selected Dice Heading -->
+    <div class="pouch-tray-heading">
+
+        <span>Selected Dice</span>
+
+        <span id="pouch-count">
+            0 / 10
+        </span>
+
+    </div>
+
+
+    <!-- Dynamic Dice Tray -->
+    <div id="pouch-tray">
+
+        <p class="pouch-empty">
+            Your dice pouch is empty.
+        </p>
+
+    </div>
+
+
+    <!-- Roll Results -->
+    <div
+        class="pouch-result"
+        aria-live="polite"
+        aria-atomic="true"
+    >
+
+        <span class="pouch-total-label">
+            Roll Total
+        </span>
+
+        <strong id="pouch-total">
+            —
+        </strong>
+
+        <p id="pouch-formula"></p>
+
+    </div>
+
+
+    <!-- Dice Controls -->
+    <div class="pouch-controls">
+
+        <button
+            id="pouch-clear"
+            type="button"
+            class="secondary"
+            disabled
+        >
+            Clear Dice
+        </button>
+
+        <button
+            id="pouch-roll"
+            type="button"
+            disabled
+        >
+            Roll Dice
+        </button>
+
+    </div>
+
+    <p
+        id="pouch-status"
+        aria-live="polite"
+    ></p>
+
+
+    <!-- Return to Toolkit -->
+    <button
+        type="button"
+        class="secondary toolkit-back"
+        data-toolkit-back
+    >
+        &#8592; Back to Toolkit
+    </button>
 
 </section>
 
