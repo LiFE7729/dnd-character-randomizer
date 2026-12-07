@@ -3,7 +3,6 @@
    Version 1.1
    ========================================= */
 
-const coinToggle = document.getElementById("coin-toggle");
 const coinPanel = document.getElementById("coin-panel");
 const coinFlight = document.getElementById("coin-flight");
 const coinTilt = document.getElementById("coin-tilt");
@@ -15,27 +14,6 @@ const coinFlipButton = document.getElementById("flip-coin");
 let coinFlipping = false;
 let coinAngle = 0;
 
-
-/* =========================================
-   Open and Close Interface
-   ========================================= */
-
-function toggleCoinPanel() {
-
-    const opening = coinPanel.hidden;
-
-    coinPanel.hidden = !opening;
-
-    coinToggle.setAttribute(
-        "aria-expanded",
-        String(opening)
-    );
-
-    if (opening) {
-        coinFlipButton.focus();
-    }
-
-}
 
 coinToggle.addEventListener("click", toggleCoinPanel);
 
