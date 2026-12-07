@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="dice.css">
 <link rel="stylesheet" href="coin.css">
+<link rel="stylesheet" href="toolkit.css">
 
 <script src="data.js" defer></script>
 <script src="script.js" defer></script>
@@ -20,6 +21,7 @@
 <script src="abilities.js" defer></script>
 <script src="summary.js" defer></script>
 <script src="coin.js" defer></script>
+<script src="toolkit.js" defer></script>
 
 </head>
 <body>
@@ -395,21 +397,174 @@
      THE COIN OF FATE
      ===================================== -->
 
-<!-- Floating Coin Launcher -->
+<!-- =====================================
+     THE TAVERN'S TOOLKIT
+     ===================================== -->
+
+<!-- Floating Toolkit Launcher -->
 <button
-    id="coin-toggle"
+    id="toolkit-toggle"
     type="button"
-    aria-label="Toggle the Coin of Fate"
+    aria-label="Open the Tavern's Toolkit"
     aria-expanded="false"
-    aria-controls="coin-panel"
-    title="The Coin of Fate"
+    aria-controls="toolkit-panel coin-panel"
+    title="The Tavern's Toolkit"
 >
-    <img
-        src="assets/coin/coin-heads.webp"
-        alt=""
+
+    <!-- Temporary Leather Satchel Icon -->
+    <svg
+        viewBox="0 0 64 64"
+        aria-hidden="true"
     >
+        <path
+            d="M23 20 V13 Q32 5 41 13 V20"
+            fill="none"
+            stroke="#d9a450"
+            stroke-width="4"
+        />
+
+        <rect
+            x="8" y="19"
+            width="48" height="37"
+            rx="7"
+            fill="#91613a"
+            stroke="#d9a450"
+            stroke-width="2"
+        />
+
+        <path
+            d="M8 25 Q32 43 56 25 V21
+               Q56 17 51 17 H13
+               Q8 17 8 21 Z"
+            fill="#50321e"
+            stroke="#d9a450"
+            stroke-width="2"
+        />
+
+        <path
+            d="M18 21 V51 M46 21 V51"
+            stroke="#c5aa7b"
+            stroke-width="3"
+        />
+
+        <rect
+            x="27" y="31"
+            width="10" height="11"
+            rx="2"
+            fill="#d9a450"
+            stroke="#795124"
+            stroke-width="2"
+        />
+    </svg>
+
 </button>
 
+
+<!-- Main Toolkit Menu -->
+<section
+    id="toolkit-panel"
+    aria-labelledby="toolkit-heading"
+    hidden
+>
+
+    <h2 id="toolkit-heading">
+        Tavern's Toolkit
+    </h2>
+
+    <div class="toolkit-items">
+
+        <!-- Coin of Fate -->
+        <button
+            type="button"
+            class="toolkit-item"
+            data-toolkit-open="coin"
+        >
+
+            <span class="toolkit-icon">
+                <img
+                    src="assets/coin/coin-heads.webp"
+                    alt=""
+                >
+            </span>
+
+            <span class="toolkit-item-text">
+
+                <span class="toolkit-item-title">
+                    Coin of Fate
+                </span>
+
+                <span class="toolkit-item-description">
+                    Leave it to chance
+                </span>
+
+            </span>
+
+            <span
+                class="toolkit-arrow"
+                aria-hidden="true"
+            >&#8250;</span>
+
+        </button>
+
+
+        <!-- Official Character Sheets -->
+        <a
+            class="toolkit-item"
+            href="https://dnd.wizards.com/resources/character-sheets"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+
+            <span class="toolkit-icon">
+
+                <svg
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                >
+                    <rect
+                        x="10" y="5"
+                        width="28" height="38"
+                        rx="3"
+                        fill="#e5cda3"
+                        stroke="#d9a450"
+                        stroke-width="2"
+                    />
+
+                    <path
+                        d="M16 14 H32
+                           M16 21 H32
+                           M16 28 H32
+                           M16 35 H27"
+                        fill="none"
+                        stroke="#79563a"
+                        stroke-width="2"
+                    />
+                </svg>
+
+            </span>
+
+            <span class="toolkit-item-text">
+
+                <span class="toolkit-item-title">
+                    Character Sheets
+                </span>
+
+                <span class="toolkit-item-description">
+                    Official D&amp;D resources
+                </span>
+
+            </span>
+
+            <span
+                class="toolkit-arrow"
+                aria-hidden="true"
+            >&#8599;</span>
+
+        </a>
+
+    </div>
+
+</section>
 
 <!-- Floating Coin Panel -->
 <section
@@ -490,6 +645,15 @@
     <p class="coin-note">
         When indecision strikes, leave it to fate.
     </p>
+
+<!-- Return to Toolkit -->
+<button
+    type="button"
+    class="secondary toolkit-back"
+    data-toolkit-back
+>
+    &#8592; Back to Toolkit
+</button>
 
 </section>
 
