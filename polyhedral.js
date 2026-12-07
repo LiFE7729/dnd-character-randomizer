@@ -2,6 +2,7 @@
 /* =========================================
    POLYHEDRAL DICE ENGINE
    Version 1.3
+   D4, D8, D10, D12 and D20
    ========================================= */
 
 const PolyhedralDice = (() => {
@@ -19,6 +20,9 @@ const PolyhedralDice = (() => {
         a[0] * b[1] - a[1] * b[0]
     ];
 
+    const subtract = (a, b) =>
+        a.map((value, i) => value - b[i]);
+
     const normalize = vector => {
 
         const length = Math.hypot(...vector);
@@ -27,29 +31,19 @@ const PolyhedralDice = (() => {
 
     };
 
-    const subtract = (a, b) =>
-        a.map((value, i) => value - b[i]);
-
     const transpose = matrix =>
         matrix[0].map((_, i) => matrix.map(row => row[i]));
 
-    function multiply(a, b) {
-
-        return a.map(row =>
-
+    const multiply = (a, b) =>
+        a.map(row =>
             [0, 1, 2].map(column =>
-
                 row.reduce(
                     (sum, value, i) =>
                         sum + value * b[i][column],
                     0
                 )
-
             )
-
         );
-
-    }
 
     function axisRotation(axis, angle) {
 
@@ -60,37 +54,278 @@ const PolyhedralDice = (() => {
         const u = 1 - c;
 
         return [
-
             [
                 c + x*x*u,
                 x*y*u - z*s,
                 x*z*u + y*s
             ],
-
             [
                 y*x*u + z*s,
                 c + y*y*u,
                 y*z*u - x*s
             ],
-
             [
                 z*x*u - y*s,
                 z*y*u + x*s,
                 c + z*z*u
             ]
-
         ];
+
+    }
+
+    function centerOf(vertices, face) {
+
+        return [0, 1, 2].map(axis =>
+            face.reduce(
+                (sum, index) =>
+                    sum + vertices[index][axis],
+                0
+            ) / face.length
+        );
 
     }
 
 
     /* =====================================
-       D20 Geometry — Icosahedron
+       Automatic Convex Face Construction
+       ===================================== */
+
+    function buildFaces(vertices) {
+
+        const faces = [];
+        const known = new Set();
+        const epsilon = 0.00001;
+
+        for (let a = 0; a < vertices.length - 2; a++) {
+
+            for (let b = a + 1; b < vertices.length - 1; b++) {
+
+                for (let c = b + 1; c < vertices.length; c++) {
+
+                    let normal = cross(
+                        subtract(vertices[b], vertices[a]),
+                        subtract(vertices[c], vertices[a])
+                    );
+
+                    if (Math.hypot(...normal) < epsilon) {
+                        continue;
+                    }
+
+                    normal = normalize(normal);
+
+                    const distances = vertices.map(vertex =>
+                        dot(
+                            normal,
+                            subtract(vertex, vertices[a])
+                        )
+                    );
+
+                    /* A valid outer face cannot have
+                       vertices on both sides. */
+
+                    if (
+                        distances.some(d => d > epsilon) &&
+                        distances.some(d => d < -epsilon)
+                    ) {
+                        continue;
+                    }
+
+                    const face = [];
+
+                    distances.forEach((distance, index) => {
+
+                        if (Math.abs(distance) < epsilon) {
+                            face.push(index);
+                        }
+
+                    });
+
+                    const key = face.join(",");
+
+                    if (known.has(key)) {
+                        continue;
+                    }
+
+                    known.add(key);
+
+                    const center = centerOf(vertices, face);
+
+                    /* Ensure the normal points outward. */
+
+                    if (dot(normal, center) < 0) {
+                        normal = normal.map(value => -value);
+                    }
+
+                    const up = normalize(
+                        subtract(vertices[face[0]], center)
+                    );
+
+                    const right = normalize(
+                        cross(up, normal)
+                    );
+
+                    /* Arrange vertices around the face. */
+
+                    face.sort((i, j) => {
+
+                        const vi = subtract(vertices[i], center);
+                        const vj = subtract(vertices[j], center);
+
+                        const ai = Math.atan2(
+                            dot(vi, up),
+                            dot(vi, right)
+                        );
+
+                        const aj = Math.atan2(
+                            dot(vj, up),
+                            dot(vj, right)
+                        );
+
+                        return ai - aj;
+
+                    });
+
+                    faces.push({
+                        indices: face,
+                        center: center,
+                        normal: normal,
+                        up: up,
+                        right: right
+                    });
+
+                }
+
+            }
+
+        }
+
+        return faces;
+
+    }
+
+
+    /* =====================================
+       Dice Geometry
        ===================================== */
 
     const phi = (1 + Math.sqrt(5)) / 2;
 
-    const vertices = [
+    /* D4 — Tetrahedron */
+
+    const d4Vertices = [
+        [1, 1, 1],
+        [1, -1, -1],
+        [-1, 1, -1],
+        [-1, -1, 1]
+    ];
+
+
+    /* D8 — Octahedron */
+
+    const d8Vertices = [
+        [1, 0, 0],
+        [-1, 0, 0],
+        [0, 1, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+        [0, 0, -1]
+    ];
+
+
+    /* D10 — Pentagonal Trapezohedron
+
+       Construct the dual of a regular
+       pentagonal antiprism.
+    */
+
+    function createD10Vertices() {
+
+        const antiprism = [];
+
+        const height = Math.sqrt(
+            Math.sin(Math.PI / 5) ** 2 -
+            Math.sin(Math.PI / 10) ** 2
+        );
+
+        for (let i = 0; i < 5; i++) {
+
+            const angle = i * Math.PI * 2 / 5;
+
+            antiprism.push([
+                Math.cos(angle),
+                Math.sin(angle),
+                height
+            ]);
+
+            antiprism.push([
+                Math.cos(angle + Math.PI / 5),
+                Math.sin(angle + Math.PI / 5),
+                -height
+            ]);
+
+        }
+
+        /* Convert each antiprism face into
+           a vertex of its dual solid. */
+
+        return buildFaces(antiprism).map(face => {
+
+            const distance = dot(
+                face.normal,
+                face.center
+            );
+
+            return face.normal.map(
+                value => value / distance
+            );
+
+        });
+
+    }
+
+
+    /* D12 — Dodecahedron */
+
+    function createD12Vertices() {
+
+        const vertices = [];
+
+        for (const x of [-1, 1]) {
+
+            for (const y of [-1, 1]) {
+
+                for (const z of [-1, 1]) {
+
+                    vertices.push([x, y, z]);
+
+                }
+
+            }
+
+        }
+
+        for (const a of [-1, 1]) {
+
+            for (const b of [-1, 1]) {
+
+                vertices.push(
+                    [0, a / phi, b * phi],
+                    [a / phi, b * phi, 0],
+                    [a * phi, 0, b / phi]
+                );
+
+            }
+
+        }
+
+        return vertices;
+
+    }
+
+
+    /* D20 — Icosahedron */
+
+    const d20Vertices = [
 
         [-1, phi, 0],
         [1, phi, 0],
@@ -107,115 +342,130 @@ const PolyhedralDice = (() => {
         [-phi, 0, -1],
         [-phi, 0, 1]
 
-    ].map(normalize);
-
-
-    const faces = [
-
-        [0, 11, 5],
-        [0, 5, 1],
-        [0, 1, 7],
-        [0, 7, 10],
-        [0, 10, 11],
-
-        [1, 5, 9],
-        [5, 11, 4],
-        [11, 10, 2],
-        [10, 7, 6],
-        [7, 1, 8],
-
-        [3, 9, 4],
-        [3, 4, 2],
-        [3, 2, 6],
-        [3, 6, 8],
-        [3, 8, 9],
-
-        [4, 9, 5],
-        [2, 4, 11],
-        [6, 2, 10],
-        [8, 6, 7],
-        [9, 8, 1]
-
     ];
 
 
-    /* Calculate face centers and normals */
+    /* =====================================
+       Build and Cache Dice Models
+       ===================================== */
 
-    const centers = faces.map(face =>
+    function createModel(sides, rawVertices) {
 
-        [0, 1, 2].map(axis =>
+        /* Scale the entire solid uniformly.
+           This preserves its proportions. */
 
-            face.reduce(
-                (sum, index) =>
-                    sum + vertices[index][axis],
-                0
-            ) / face.length
-
-        )
-
-    );
-
-    const normals = centers.map(normalize);
-
-
-    /* Assign numbers to opposite faces.
-       Opposing D20 faces sum to 21. */
-
-    const labels = Array(20).fill(0);
-
-    let nextLabel = 1;
-
-    for (let i = 0; i < 20; i++) {
-
-        if (labels[i]) {
-            continue;
-        }
-
-        const opposite = normals.findIndex(normal =>
-
-            dot(normal, normals[i]) < -0.999
-
+        const radius = Math.max(
+            ...rawVertices.map(v => Math.hypot(...v))
         );
 
-        labels[i] = nextLabel;
-        labels[opposite] = 21 - nextLabel;
+        const vertices = rawVertices.map(vertex =>
+            vertex.map(value => value / radius)
+        );
 
-        nextLabel++;
+        const faces = buildFaces(vertices);
+
+        if (faces.length !== sides) {
+
+            throw new Error(
+                `D${sides} geometry has ${faces.length} faces.`
+            );
+
+        }
+
+        /* Assign permanent face numbers. */
+
+        const labels = Array(sides).fill(0);
+
+        let nextLabel = 1;
+
+        for (let i = 0; i < faces.length; i++) {
+
+            if (labels[i]) {
+                continue;
+            }
+
+            const opposite = faces.findIndex(
+                (face, index) =>
+                    !labels[index] &&
+                    index !== i &&
+                    dot(face.normal, faces[i].normal) < -0.999
+            );
+
+            if (opposite !== -1) {
+
+                labels[i] = nextLabel;
+                labels[opposite] = sides + 1 - nextLabel;
+
+                nextLabel++;
+
+            }
+
+        }
+
+        /* D4 has no opposite parallel faces.
+           Assign unused values sequentially. */
+
+        const unused = Array.from(
+            { length: sides },
+            (_, i) => i + 1
+        ).filter(value => !labels.includes(value));
+
+        labels.forEach((value, index) => {
+
+            if (!value) {
+                labels[index] = unused.shift();
+            }
+
+        });
+
+        faces.forEach((face, index) => {
+
+            face.value = labels[index];
+
+        });
+
+        return {
+            sides: sides,
+            vertices: vertices,
+            faces: faces
+        };
 
     }
 
 
-    /* Precalculate face coordinate systems */
+    const models = {
 
-    const faceUp = faces.map((face, i) =>
+        4: createModel(4, d4Vertices),
+        8: createModel(8, d8Vertices),
+        10: createModel(10, createD10Vertices()),
+        12: createModel(12, createD12Vertices()),
+        20: createModel(20, d20Vertices)
 
-        normalize(
-            subtract(vertices[face[0]], centers[i])
-        )
-
-    );
-
-    const faceRight = faceUp.map((up, i) =>
-
-        normalize(cross(up, normals[i]))
-
-    );
+    };
 
 
     /* =====================================
        Landing Orientation
        ===================================== */
 
-    function landing(value) {
+    function landing(model, value) {
 
-        const index = labels.indexOf(value);
+        const face = model.faces.find(
+            face => face.value === value
+        );
+
+        if (!face) {
+
+            throw new Error(
+                `Invalid D${model.sides} result: ${value}`
+            );
+
+        }
 
         return [
-
-            faceRight[index],
-            faceUp[index],
-            normals[index]
-
+            face.right,
+            face.up,
+            face.normal
         ];
 
     }
@@ -240,11 +490,9 @@ const PolyhedralDice = (() => {
         );
 
         const color = ivoryDark.map((value, i) =>
-
             Math.round(
                 value + (ivoryLight[i] - value) * light
             )
-
         );
 
         return `rgb(${color.join(",")})`;
@@ -264,6 +512,8 @@ const PolyhedralDice = (() => {
             return;
         }
 
+        const model = canvas.dieModel;
+
         const width = canvas.width;
         const heightPx = canvas.height;
 
@@ -282,8 +532,10 @@ const PolyhedralDice = (() => {
         ctx.translate(cx, heightPx * 0.94);
         ctx.scale(1, 0.23);
 
-        const shadowRadius =
-            width * 0.36 - height * 0.25;
+        const shadowRadius = Math.max(
+            1,
+            width * 0.36 - height * 0.25
+        );
 
         const shadow = ctx.createRadialGradient(
             0, 0, 0,
@@ -320,43 +572,41 @@ const PolyhedralDice = (() => {
             const perspective = 5 / (5 - p[2]);
 
             return [
-
                 cx + p[0] * scale * perspective,
                 cy - p[1] * scale * perspective,
                 p[2]
-
             ];
 
         }
 
-        const projected = vertices.map(project);
+        const projected = model.vertices.map(project);
 
 
-        /* Determine which faces are visible */
+        /* Determine visible faces */
 
-        const visible = faces.map((face, index) => ({
+        const visible = model.faces.map(face => ({
 
             face: face,
-            index: index,
-            normal: transform(normals[index]),
-            depth: transform(centers[index])[2]
+            normal: transform(face.normal),
+            depth: transform(face.center)[2],
+            distance: dot(face.normal, face.center)
 
         }))
 
         .filter(item =>
-
-            item.normal[2] > item.depth / 5
-
+            item.normal[2] > item.distance / 5
         )
 
         .sort((a, b) => a.depth - b.depth);
 
 
-        /* Render visible faces */
+        /* Render each visible face */
 
         visible.forEach(item => {
 
-            const points = item.face.map(
+            const face = item.face;
+
+            const points = face.indices.map(
                 index => projected[index]
             );
 
@@ -382,30 +632,25 @@ const PolyhedralDice = (() => {
             ctx.stroke();
 
 
-            /* Draw the number on its physical face */
+            /* Project the permanent face number */
 
-            const index = item.index;
-
-            const center = centers[index];
-            const right = faceRight[index];
-            const up = faceUp[index];
+            const center = face.center;
 
             const p = project(center);
 
             const pr = project(
                 center.map(
-                    (value, i) => value + right[i] * 0.1
+                    (value, i) => value + face.right[i] * 0.1
                 )
             );
 
             const pu = project(
                 center.map(
-                    (value, i) => value + up[i] * 0.1
+                    (value, i) => value + face.up[i] * 0.1
                 )
             );
 
             ctx.save();
-
             ctx.clip();
 
             ctx.transform(
@@ -421,13 +666,27 @@ const PolyhedralDice = (() => {
 
             );
 
-            const value = labels[index];
+            const value = face.value;
 
             ctx.fillStyle = "#38271b";
 
-            ctx.font = value >= 10
-                ? "bold 29px Georgia, serif"
-                : "bold 34px Georgia, serif";
+            /* Adjust number size to suit the
+               different face geometries. */
+
+            const fontSizes = {
+                4: 40,
+                8: 38,
+                10: 30,
+                12: 32,
+                20: 34
+            };
+
+            const fontSize =
+                fontSizes[model.sides] *
+                (value >= 10 ? 0.85 : 1);
+
+            ctx.font =
+                `bold ${fontSize}px Georgia, serif`;
 
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -439,7 +698,12 @@ const PolyhedralDice = (() => {
 
             if (value === 6 || value === 9) {
 
-                ctx.fillRect(-8, 17, 16, 2);
+                ctx.fillRect(
+                    -fontSize * 0.24,
+                    fontSize * 0.5,
+                    fontSize * 0.48,
+                    2
+                );
 
             }
 
@@ -451,10 +715,27 @@ const PolyhedralDice = (() => {
 
 
     /* =====================================
-       Construct a D20
+       Construct a Three-Dimensional Die
        ===================================== */
 
-    function createD20(value = 20) {
+    function supports(sides) {
+
+        return Object.prototype.hasOwnProperty.call(
+            models,
+            sides
+        );
+
+    }
+
+    function createDie(sides, value = sides) {
+
+        if (!supports(sides)) {
+
+            throw new Error(
+                `D${sides} is not supported.`
+            );
+
+        }
 
         const canvas = document.createElement("canvas");
 
@@ -465,7 +746,12 @@ const PolyhedralDice = (() => {
 
         canvas.setAttribute("aria-hidden", "true");
 
-        canvas.dieOrientation = landing(value);
+        canvas.dieModel = models[sides];
+
+        canvas.dieOrientation = landing(
+            canvas.dieModel,
+            value
+        );
 
         draw(canvas, canvas.dieOrientation);
 
@@ -475,12 +761,14 @@ const PolyhedralDice = (() => {
 
 
     /* =====================================
-       Animate a D20
+       Animate a Three-Dimensional Die
        ===================================== */
 
-    function animateD20(canvas, value, index = 0) {
+    function animateDie(canvas, value, index = 0) {
 
-        const end = landing(value);
+        const model = canvas.dieModel;
+
+        const end = landing(model, value);
 
         const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
@@ -496,7 +784,9 @@ const PolyhedralDice = (() => {
 
         }
 
-        const start = canvas.dieOrientation || landing(20);
+        const start =
+            canvas.dieOrientation ||
+            landing(model, model.sides);
 
         const relative = multiply(
             start,
@@ -548,7 +838,6 @@ const PolyhedralDice = (() => {
                     if (j !== k) {
 
                         correction[j] =
-
                             (relative[k][j] + relative[j][k]) /
                             (4 * correction[k]);
 
@@ -559,6 +848,9 @@ const PolyhedralDice = (() => {
             }
 
         }
+
+
+        /* Randomized tumbling direction */
 
         const axis = normalize([
 
@@ -578,75 +870,83 @@ const PolyhedralDice = (() => {
 
         /* Render each animation frame */
 
-        return new Promise(resolve => {
+        return new Promise((resolve, reject) => {
 
             function tick(now) {
 
-                const t = Math.min(
-                    1,
-                    (now - started) / duration
-                );
+                try {
 
-                const progress =
-                    1 - Math.pow(1 - t, 2);
-
-                const spin = axisRotation(
-                    axis,
-                    direction * Math.PI * 6 * progress
-                );
-
-                const align = axisRotation(
-                    correction,
-                    theta * (1 - progress)
-                );
-
-                const matrix = multiply(
-                    spin,
-                    multiply(align, end)
-                );
-
-
-                /* Main bounce and smaller rebounds */
-
-                let height;
-
-                if (t < 0.73) {
-
-                    height = 44 * Math.sin(
-                        Math.PI * t / 0.73
+                    const t = Math.max(
+                        0,
+                        Math.min(1, (now - started) / duration)
                     );
 
-                } else if (t < 0.90) {
+                    const progress =
+                        1 - Math.pow(1 - t, 2);
 
-                    height = 8 * Math.sin(
-                        Math.PI * (t - 0.73) / 0.17
+                    const spin = axisRotation(
+                        axis,
+                        direction * Math.PI * 6 * progress
                     );
 
-                } else {
-
-                    height = 2 * Math.sin(
-                        Math.PI * (t - 0.90) / 0.10
+                    const align = axisRotation(
+                        correction,
+                        theta * (1 - progress)
                     );
 
-                }
+                    const matrix = multiply(
+                        spin,
+                        multiply(align, end)
+                    );
 
-                draw(
-                    canvas,
-                    matrix,
-                    Math.max(0, height)
-                );
 
-                if (t < 1) {
+                    /* Main bounce and smaller rebounds */
 
-                    requestAnimationFrame(tick);
+                    let height;
 
-                } else {
+                    if (t < 0.73) {
 
-                    canvas.dieOrientation = end;
+                        height = 44 * Math.sin(
+                            Math.PI * t / 0.73
+                        );
 
-                    draw(canvas, end);
+                    } else if (t < 0.90) {
 
-                    resolve();
+                        height = 8 * Math.sin(
+                            Math.PI * (t - 0.73) / 0.17
+                        );
+
+                    } else {
+
+                        height = 2 * Math.sin(
+                            Math.PI * (t - 0.90) / 0.10
+                        );
+
+                    }
+
+                    draw(
+                        canvas,
+                        matrix,
+                        Math.max(0, height)
+                    );
+
+                    if (t < 1) {
+
+                        requestAnimationFrame(tick);
+
+                    } else {
+
+                        canvas.dieOrientation = end;
+
+                        draw(canvas, end);
+
+                        resolve();
+
+                    }
+
+                } catch (error) {
+
+                    reject(error);
 
                 }
 
@@ -660,10 +960,31 @@ const PolyhedralDice = (() => {
 
 
     /* =====================================
+       Original D20 Compatibility
+       ===================================== */
+
+    function createD20(value = 20) {
+
+        return createDie(20, value);
+
+    }
+
+    function animateD20(canvas, value, index = 0) {
+
+        return animateDie(canvas, value, index);
+
+    }
+
+
+    /* =====================================
        Public Engine Functions
        ===================================== */
 
     return {
+
+        supports,
+        createDie,
+        animateDie,
 
         createD20,
         animateD20
