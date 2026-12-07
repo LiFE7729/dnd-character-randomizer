@@ -787,9 +787,12 @@
         aria-atomic="true"
     >
 
-        <span class="pouch-total-label">
-            Roll Total
-        </span>
+<span
+    id="pouch-total-label"
+    class="pouch-total-label"
+>
+    Roll Total
+</span>
 
         <strong id="pouch-total">
             —
@@ -800,27 +803,36 @@
     </div>
 
 
-    <!-- Dice Controls -->
-    <div class="pouch-controls">
+<!-- Dice Controls -->
+<div class="pouch-controls">
 
-        <button
-            id="pouch-clear"
-            type="button"
-            class="secondary"
-            disabled
-        >
-            Clear Dice
-        </button>
+    <button
+        id="pouch-clear"
+        type="button"
+        class="secondary"
+        disabled
+    >
+        Clear Dice
+    </button>
 
-        <button
-            id="pouch-roll"
-            type="button"
-            disabled
-        >
-            Roll Dice
-        </button>
+    <button
+        id="pouch-roll"
+        type="button"
+        disabled
+    >
+        Roll Dice
+    </button>
 
-    </div>
+    <button
+        id="pouch-reroll"
+        type="button"
+        class="secondary"
+        disabled
+    >
+        Reroll All
+    </button>
+
+</div>
 
     <p
         id="pouch-status"
