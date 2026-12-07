@@ -1164,3 +1164,92 @@ header .toolbar {
     }
 
 }
+/* =========================================
+   26 — Compact Character Summary
+   ========================================= */
+
+/* Reduce overall parchment padding */
+.summary-section {
+    padding: 28px 24px;
+}
+
+/* Compact the character title area */
+.summary-header {
+    padding: 12px 0 18px;
+}
+
+/* Reduce spacing between sections */
+.summary-group {
+    padding: 14px 0;
+}
+
+/* Compact section headings */
+.summary-group h3 {
+    margin: 0 0 10px;
+}
+
+/* Reduce spacing between information rows */
+.summary-row {
+    padding: 8px 0;
+    gap: 12px;
+}
+
+/* Compact ability score grid */
+.summary-ability-grid {
+    gap: 8px;
+}
+
+/* Reduce ability score card padding */
+.summary-ability {
+    padding: 12px 6px;
+}
+
+/* Slightly smaller ability score numbers */
+.summary-ability-total {
+    font-size: 30px;
+}
+
+/* Compact export controls */
+.summary-controls {
+    padding-top: 14px;
+    gap: 8px;
+}
+
+/* Reduce status message spacing */
+#summary-status {
+    margin: 6px 0 0;
+}
+
+/* Remove empty status message space */
+#summary-status:empty {
+    display: none;
+}
+
+
+/* =========================================
+   27 — Mobile Summary Adjustments
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .summary-section {
+        padding: 24px 18px;
+    }
+
+    .summary-row {
+        padding: 8px 0;
+    }
+
+    .summary-ability {
+        padding: 10px 4px;
+    }
+
+    .summary-ability-total {
+        font-size: 28px;
+    }
+
+}
+/* Hide the magic subtitle when no magic is assigned */
+#summary-class-magic:empty {
+    display: none;
+}
