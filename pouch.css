@@ -337,3 +337,61 @@
 .pouch-selector > .pouch-add-die:nth-child(5) {
     grid-column: 2 / span 2;
 }
+/* =========================================
+   3D Polyhedral Dice
+   ========================================= */
+
+/* Canvas-based three-dimensional dice */
+.pouch-polyhedral {
+    display: block;
+
+    width: 100%;
+    max-width: 64px;
+    height: auto;
+
+    aspect-ratio: 6 / 7;
+
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Maintain consistent selected dice sizing */
+#pouch-panel .pouch-selected-die {
+    min-height: 100px;
+    justify-content: flex-end;
+}
+
+/* Reserve equal space for existing SVG dice */
+.pouch-selected-die > svg {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+/* Individual rolled result */
+.pouch-die-value {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: #eedcc0;
+}
+
+/* Keep dice visible during rolling */
+#pouch-tray.pouch-rolling .pouch-selected-die {
+    opacity: 1;
+    cursor: default;
+    filter: none;
+    transform: none;
+}
+
+/* Mobile dice sizing */
+@media (max-width: 600px) {
+
+    .pouch-polyhedral {
+        max-width: 52px;
+    }
+
+    #pouch-panel .pouch-selected-die {
+        min-height: 90px;
+    }
+
+}
