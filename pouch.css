@@ -496,3 +496,133 @@
 
 }
 
+
+/* =========================================
+   Spherical D100
+   ========================================= */
+
+.pouch-sphere-stage {
+
+    position: relative;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 64px;
+
+    aspect-ratio: 6 / 7;
+
+    box-sizing: border-box;
+    padding-bottom: 12px;
+
+    pointer-events: none;
+    user-select: none;
+
+}
+
+
+/* Ivory spherical die */
+
+.pouch-sphere {
+
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    place-items: center;
+
+    width: 76%;
+    aspect-ratio: 1;
+
+    box-sizing: border-box;
+
+    border: 1px solid #b69a6c;
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at 30% 25%,
+        #fff4db 0%,
+        #e8d2a9 42%,
+        #d6bc8d 68%,
+        #a98a58 100%
+    );
+
+    box-shadow:
+        inset -2px -3px 6px
+        rgba(121, 86, 58, 0.25);
+
+}
+
+
+/* Spherical die numeral */
+
+.pouch-sphere-number {
+
+    display: block;
+
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: bold;
+
+    line-height: 1;
+    text-align: center;
+
+    color: #38271b;
+
+}
+
+
+/* Smaller font for three-digit results */
+
+.pouch-sphere-number.pouch-three-digit {
+
+    font-size: 17px;
+
+}
+
+
+/* Dynamic spherical die shadow */
+
+.pouch-sphere-shadow {
+
+    position: absolute;
+
+    bottom: 5px;
+    left: 18%;
+
+    width: 64%;
+    height: 8px;
+
+    background: rgba(0, 0, 0, 0.65);
+
+    border-radius: 50%;
+    filter: blur(3px);
+
+}
+
+
+/* Mobile adjustments */
+
+@media (max-width: 600px) {
+
+    .pouch-sphere-stage {
+
+        max-width: 52px;
+
+    }
+
+    .pouch-sphere-number {
+
+        font-size: 17px;
+
+    }
+
+    .pouch-sphere-number.pouch-three-digit {
+
+        font-size: 14px;
+
+    }
+
+}
