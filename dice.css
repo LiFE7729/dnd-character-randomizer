@@ -1,7 +1,7 @@
 
 /* ==================================================
    THE ADVENTURER'S TAVERN
-   3D Dice Styling
+   3D Numbered Dice Styling
    ================================================== */
 
 
@@ -95,12 +95,9 @@
     inset: 0;
 
     display: grid;
+    place-items: center;
 
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-
-    padding: 9px;
-    gap: 4px;
+    box-sizing: border-box;
 
     background: linear-gradient(
         145deg,
@@ -130,6 +127,7 @@
     transform: translateZ(calc(var(--die-size) / 2));
 }
 
+
 /* Back — Six */
 
 .dice-face[data-value="6"] {
@@ -137,6 +135,7 @@
         rotateY(180deg)
         translateZ(calc(var(--die-size) / 2));
 }
+
 
 /* Right — Three */
 
@@ -146,6 +145,7 @@
         translateZ(calc(var(--die-size) / 2));
 }
 
+
 /* Left — Four */
 
 .dice-face[data-value="4"] {
@@ -154,6 +154,7 @@
         translateZ(calc(var(--die-size) / 2));
 }
 
+
 /* Top — Two */
 
 .dice-face[data-value="2"] {
@@ -161,6 +162,7 @@
         rotateX(90deg)
         translateZ(calc(var(--die-size) / 2));
 }
+
 
 /* Bottom — Five */
 
@@ -172,32 +174,24 @@
 
 
 /* ==================================================
-   06 — Dice pips
+   06 — Dice numerals
    ================================================== */
 
-.dice-face .dice-pip {
+.dice-face .dice-number {
 
-    width: 100%;
-    height: 100%;
+    display: block;
 
-    border-radius: 50%;
+    font-family: Georgia, serif;
+    font-size: calc(var(--die-size) * 0.62);
+    font-weight: 700;
 
-    visibility: hidden;
+    line-height: 1;
+    text-align: center;
 
-}
+    color: #38271b;
 
-.dice-face .dice-pip.active {
-
-    visibility: visible;
-
-    background: radial-gradient(
-        circle at 60% 70%,
-        #63432d,
-        #27170e
-    );
-
-    box-shadow:
-        inset 1px 1px 2px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    user-select: none;
 
 }
 
@@ -269,13 +263,6 @@
 
     .die.die-3d {
         --die-size: 44px;
-    }
-
-    .dice-face {
-
-        padding: 6px;
-        gap: 3px;
-
     }
 
 }
