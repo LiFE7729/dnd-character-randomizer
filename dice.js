@@ -1,7 +1,7 @@
 
 /* ==================================================
    THE ADVENTURER'S TAVERN
-   3D Dice Engine
+   3D Numbered Dice Engine
    ================================================== */
 
 
@@ -9,19 +9,8 @@
    01 — Dice face configuration
    ================================================== */
 
-const DICE_3D_PIPS = {
-
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8]
-
-};
-
-
 // Rotation required to display each face.
+// Opposite faces continue to sum to seven.
 
 const DICE_3D_ORIENTATIONS = {
 
@@ -66,6 +55,7 @@ function create3DDie(element, value) {
 
     element.classList.add("die-3d");
 
+
     // Decorative shadow beneath the cube.
 
     const shadow = document.createElement("span");
@@ -84,7 +74,7 @@ function create3DDie(element, value) {
     cube.setAttribute("aria-hidden", "true");
 
 
-    // Create all six faces.
+    // Create all six numbered faces.
 
     for (let faceValue = 1; faceValue <= 6; faceValue++) {
 
@@ -93,24 +83,15 @@ function create3DDie(element, value) {
         face.className = "dice-face";
         face.dataset.value = faceValue;
 
-        const activePips = DICE_3D_PIPS[faceValue];
 
+        // Create the permanent numeral for this face.
 
-        // Create the nine possible pip positions.
+        const number = document.createElement("span");
 
-        for (let i = 0; i < 9; i++) {
+        number.className = "dice-number";
+        number.textContent = faceValue;
 
-            const pip = document.createElement("span");
-
-            pip.className = "dice-pip";
-
-            if (activePips.includes(i)) {
-                pip.classList.add("active");
-            }
-
-            face.appendChild(pip);
-
-        }
+        face.appendChild(number);
 
         cube.appendChild(face);
 
