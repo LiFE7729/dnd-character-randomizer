@@ -2,7 +2,7 @@
 /* =========================================
    DICE POUCH
    Version 1.3
-   3D D20 and Selective Rolling
+   Polyhedral Dice and Selective Rolling
    ========================================= */
 
 const POUCH_MAX_DICE = 12;
@@ -233,8 +233,6 @@ function removePouchDie(index) {
    Dice State Helpers
    ========================================= */
 
-/* Count dice awaiting their first roll */
-
 function getPouchUnrolledCount() {
 
     return pouchState.dice.filter(
@@ -242,9 +240,6 @@ function getPouchUnrolledCount() {
     ).length;
 
 }
-
-
-/* Count dice with existing results */
 
 function getPouchRolledCount() {
 
@@ -304,7 +299,6 @@ async function rollPouchDice(rerollAll = false) {
         return;
     }
 
-
     pouchState.rolling = true;
 
 
@@ -331,7 +325,7 @@ async function rollPouchDice(rerollAll = false) {
     pouchRerollButton.disabled = true;
 
 
-    /* Preserve the existing subtotal during
+    /* Preserve existing subtotal during
        selective rolls. */
 
     if (rerollAll) {
@@ -363,9 +357,6 @@ async function rollPouchDice(rerollAll = false) {
 
                 const button = buttons[target.index];
 
-                /* Hide the previous result for
-                   dice currently being rolled. */
-
                 const result = button.querySelector(
                     ".pouch-die-value"
                 );
@@ -375,15 +366,15 @@ async function rollPouchDice(rerollAll = false) {
                 }
 
 
-                /* Three-dimensional D20 */
+                /* Animate supported polyhedral dice */
 
-                if (target.sides === 20) {
+                if (PolyhedralDice.supports(target.sides)) {
 
                     const canvas = button.querySelector(
                         "canvas"
                     );
 
-                    await PolyhedralDice.animateD20(
+                    await PolyhedralDice.animateDie(
                         canvas,
                         target.value,
                         animationIndex
@@ -392,15 +383,14 @@ async function rollPouchDice(rerollAll = false) {
                 }
 
 
-                /* Other dice remain instantaneous
+                /* D6 and D100 remain instantaneous
                    until their geometry is implemented. */
 
             }
         );
 
 
-        /* Wait for all animations, even if
-           an individual animation fails. */
+        /* Wait for every animation to settle */
 
         const animationResults =
             await Promise.allSettled(animations);
@@ -420,8 +410,7 @@ async function rollPouchDice(rerollAll = false) {
 
     } finally {
 
-        /* Update only the dice that were rolled.
-           All other results remain untouched. */
+        /* Update only the dice that were rolled */
 
         targets.forEach(target => {
 
@@ -597,20 +586,20 @@ function renderDicePouch() {
             button.appendChild(remove);
 
 
-            /* Render the 3D D20 */
+            /* Render supported three-dimensional dice */
 
-            if (die.sides === 20) {
+            if (PolyhedralDice.supports(die.sides)) {
 
-                const canvas = PolyhedralDice.createD20(
-                    die.value ?? 20
+                const canvas = PolyhedralDice.createDie(
+                    die.sides,
+                    die.value ?? die.sides
                 );
 
                 button.appendChild(canvas);
 
             } else {
 
-                /* Retain SVG artwork for dice that
-                   do not yet have 3D geometry. */
+                /* Retain SVG artwork for D6 and D100 */
 
                 button.insertAdjacentHTML(
 
