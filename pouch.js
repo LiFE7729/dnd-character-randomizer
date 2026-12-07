@@ -244,11 +244,38 @@ const POUCH_DICE_SHAPES = {
 };
 
 
-/* D100 uses the same physical profile
-   as the D10 percentile die. */
+/* D100 — Spherical brass selection icon */
 
-POUCH_DICE_SHAPES[100] = POUCH_DICE_SHAPES[10];
+POUCH_DICE_SHAPES[100] = {
 
+    labelX: 50,
+    labelY: 59,
+
+    faces: [
+
+        [
+            "M50 5 A45 45 0 1 1 50 95 A45 45 0 1 1 50 5Z",
+            "shaded"
+        ],
+
+        [
+            "M50 5 A45 45 0 0 0 50 95 Q-5 50 50 5Z",
+            "secondary"
+        ],
+
+        [
+            "M50 5 Q105 50 50 95 Q-5 50 50 5Z",
+            "primary"
+        ],
+
+        [
+            "M50 5 Q20 15 13 36 Q30 23 50 5Z",
+            "highlight"
+        ]
+
+    ]
+
+};
 
 /* =========================================
    Generate Shaded Brass SVG
@@ -350,6 +377,319 @@ function createPouchD6(value = 6) {
 
 }
 
+
+/* =========================================
+   Spherical D100 Engine
+   ========================================= */
+
+/* Update the displayed sphere numeral. */
+
+function setPouchD100Number(number, value) {
+
+    number.textContent = value;
+
+    number.classList.toggle(
+        "pouch-three-digit",
+        String(value).length >= 3
+    );
+
+}
+
+
+/* Construct the ivory spherical die. */
+
+function createPouchD100(value = 100) {
+
+    const stage = document.createElement("span");
+
+    stage.className = "pouch-sphere-stage";
+
+    stage.setAttribute("aria-hidden", "true");
+
+
+    /* Decorative ground shadow. */
+
+    const shadow = document.createElement("span");
+
+    shadow.className = "pouch-sphere-shadow";
+
+    stage.appendChild(shadow);
+
+
+    /* Ivory sphere. */
+
+    const sphere = document.createElement("span");
+
+    sphere.className = "pouch-sphere";
+
+
+    /* Displayed numeral. */
+
+    const number = document.createElement("span");
+
+    number.className = "pouch-sphere-number";
+
+    setPouchD100Number(number, value);
+
+    sphere.appendChild(number);
+
+    stage.appendChild(sphere);
+
+    return stage;
+
+}
+
+
+/* Animate the spherical D100. */
+
+async function animatePouchD100(
+    stage,
+    value,
+    index = 0
+) {
+
+    const sphere = stage.querySelector(
+        ".pouch-sphere"
+    );
+
+    const number = stage.querySelector(
+        ".pouch-sphere-number"
+    );
+
+    const shadow = stage.querySelector(
+        ".pouch-sphere-shadow"
+    );
+
+
+    /* Respect reduced-motion preferences. */
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (
+        reducedMotion ||
+        typeof sphere.animate !== "function"
+    ) {
+
+        setPouchD100Number(number, value);
+
+        return;
+
+    }
+
+
+    /* Randomize the rotation direction. */
+
+    const direction =
+        Math.random() < 0.5 ? -1 : 1;
+
+    const duration =
+        1000 + Math.random() * 180 + index * 25;
+
+    const animations = [];
+
+    let numberTimer;
+
+
+    try {
+
+        /* Simulate changing visible numbers.
+           These do not determine the result. */
+
+        numberTimer = setInterval(() => {
+
+            const temporaryValue =
+                Math.floor(Math.random() * 100) + 1;
+
+            setPouchD100Number(
+                number,
+                temporaryValue
+            );
+
+        }, 75);
+
+
+        /* Vertical bounce and settling. */
+
+        animations.push(
+
+            sphere.animate([
+
+                {
+                    transform: "translateY(0px)",
+                    offset: 0,
+                    easing: "ease-out"
+                },
+
+                {
+                    transform: "translateY(-22px)",
+                    offset: 0.30,
+                    easing: "ease-in"
+                },
+
+                {
+                    transform: "translateY(0px)",
+                    offset: 0.65,
+                    easing: "ease-out"
+                },
+
+                {
+                    transform: "translateY(-6px)",
+                    offset: 0.78,
+                    easing: "ease-in"
+                },
+
+                {
+                    transform: "translateY(0px)",
+                    offset: 0.90
+                },
+
+                {
+                    transform: "translateY(-2px)",
+                    offset: 0.95
+                },
+
+                {
+                    transform: "translateY(0px)",
+                    offset: 1
+                }
+
+            ], {
+
+                duration: duration,
+                easing: "linear",
+                fill: "forwards"
+
+            })
+
+        );
+
+
+        /* Simulated spherical rotation. */
+
+        animations.push(
+
+            number.animate([
+
+                {
+                    transform:
+                        "rotate(0deg) scaleX(1)"
+                },
+
+                {
+                    transform:
+                        `rotate(${direction * 180}deg)
+                         scaleX(0.45)`
+                },
+
+                {
+                    transform:
+                        `rotate(${direction * 360}deg)
+                         scaleX(1)`
+                },
+
+                {
+                    transform:
+                        `rotate(${direction * 540}deg)
+                         scaleX(0.45)`
+                },
+
+                {
+                    transform:
+                        `rotate(${direction * 720}deg)
+                         scaleX(1)`
+                }
+
+            ], {
+
+                duration: duration,
+                easing: "ease-out",
+                fill: "forwards"
+
+            })
+
+        );
+
+
+        /* Dynamic ground shadow. */
+
+        animations.push(
+
+            shadow.animate([
+
+                {
+                    transform: "scale(1)",
+                    opacity: 1,
+                    offset: 0
+                },
+
+                {
+                    transform: "scale(0.55)",
+                    opacity: 0.3,
+                    offset: 0.30
+                },
+
+                {
+                    transform: "scale(1)",
+                    opacity: 1,
+                    offset: 0.65
+                },
+
+                {
+                    transform: "scale(0.85)",
+                    opacity: 0.7,
+                    offset: 0.78
+                },
+
+                {
+                    transform: "scale(1)",
+                    opacity: 1,
+                    offset: 1
+                }
+
+            ], {
+
+                duration: duration,
+                easing: "linear",
+                fill: "forwards"
+
+            })
+
+        );
+
+
+        /* Wait for all animation layers. */
+
+        await Promise.allSettled(
+
+            animations.map(
+                animation => animation.finished
+            )
+
+        );
+
+    } finally {
+
+        /* Stop temporary numeral changes. */
+
+        clearInterval(numberTimer);
+
+
+        /* Display the actual predetermined result. */
+
+        setPouchD100Number(number, value);
+
+
+        /* Remove completed animation effects. */
+
+        animations.forEach(
+            animation => animation.cancel()
+        );
+
+    }
+
+}
 
 /* =========================================
    Dice Selection
@@ -605,9 +945,21 @@ else if (PolyhedralDice.supports(target.sides)) {
 }
 
 
-/* D100 remains instantaneous until
-   percentile dice are implemented. */
+/* Animate the spherical D100. */
 
+else if (target.sides === 100) {
+
+    const stage = button.querySelector(
+        ".pouch-sphere-stage"
+    );
+
+    await animatePouchD100(
+        stage,
+        target.value,
+        animationIndex
+    );
+
+}
             }
         );
 
@@ -835,24 +1187,17 @@ else if (PolyhedralDice.supports(die.sides)) {
 }
 
 
-/* Retain SVG artwork for the D100
-   until percentile dice are implemented. */
+/* Render the spherical ivory D100. */
 
-else {
+else if (die.sides === 100) {
 
-    button.insertAdjacentHTML(
-
-        "beforeend",
-
-        createPouchDieSVG(
-            die.sides,
-            die.value ?? "?"
-        )
-
+    const sphere = createPouchD100(
+        die.value ?? 100
     );
 
-}
+    button.appendChild(sphere);
 
+}
 
 
             /* Individual result */
