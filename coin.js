@@ -1,9 +1,9 @@
 /* =========================================
    THE COIN OF FATE
-   Version 1.1
+   Version 1.2
+   Integrated with the Tavern's Toolkit
    ========================================= */
 
-const coinPanel = document.getElementById("coin-panel");
 const coinFlight = document.getElementById("coin-flight");
 const coinTilt = document.getElementById("coin-tilt");
 const coinBody = document.getElementById("coin-body");
@@ -13,27 +13,6 @@ const coinFlipButton = document.getElementById("flip-coin");
 
 let coinFlipping = false;
 let coinAngle = 0;
-
-
-coinToggle.addEventListener("click", toggleCoinPanel);
-
-/* Allow Escape to close the coin interface */
-document.addEventListener("keydown", function (event) {
-
-    if (event.key === "Escape" && !coinPanel.hidden) {
-
-        coinPanel.hidden = true;
-
-        coinToggle.setAttribute(
-            "aria-expanded",
-            "false"
-        );
-
-        coinToggle.focus();
-
-    }
-
-});
 
 
 /* =========================================
