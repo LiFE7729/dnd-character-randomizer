@@ -209,13 +209,13 @@ function renderCharacterSummary() {
         getCharacterTitle()
     );
 
-    display(
-        "summary-class-magic",
-        character.classMagic
-            ? `${character.classMagic} Magic`
-            : "—"
-    );
-
+// Only display the magic subtitle when magic is assigned
+display(
+    "summary-class-magic",
+    character.classMagic
+        ? `${character.classMagic} Magic`
+        : ""
+);
     display(
         "summary-race",
         character.race?.name || "Not Rolled"
