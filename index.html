@@ -12,12 +12,14 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="dice.css">
+<link rel="stylesheet" href="coin.css">
 
 <script src="data.js" defer></script>
 <script src="script.js" defer></script>
 <script src="dice.js" defer></script>
 <script src="abilities.js" defer></script>
 <script src="summary.js" defer></script>
+<script src="coin.js" defer></script>
 
 </head>
 <body>
@@ -388,6 +390,108 @@
 </div><!-- End page layout -->
 
 </main>
+
+<!-- =====================================
+     THE COIN OF FATE
+     ===================================== -->
+
+<!-- Floating Coin Launcher -->
+<button
+    id="coin-toggle"
+    type="button"
+    aria-label="Toggle the Coin of Fate"
+    aria-expanded="false"
+    aria-controls="coin-panel"
+    title="The Coin of Fate"
+>
+    <img
+        src="assets/coin/coin-heads.webp"
+        alt=""
+    >
+</button>
+
+
+<!-- Floating Coin Panel -->
+<section
+    id="coin-panel"
+    aria-labelledby="coin-heading"
+    hidden
+>
+
+    <h2 id="coin-heading">The Coin of Fate</h2>
+
+    <!-- Coin Animation Arena -->
+    <div class="coin-arena" aria-hidden="true">
+
+        <!-- Dynamic Shadow -->
+        <div
+            id="coin-shadow"
+            class="coin-shadow"
+        ></div>
+
+        <!-- Vertical Movement -->
+        <div
+            id="coin-flight"
+            class="coin-flight"
+        >
+
+            <!-- Diagonal Tilt -->
+            <div
+                id="coin-tilt"
+                class="coin-tilt"
+            >
+
+                <!-- Rotating Coin -->
+                <div
+                    id="coin-body"
+                    class="coin-body"
+                >
+
+                    <!-- Metallic Thickness -->
+                    <div class="coin-edge"></div>
+                    <div class="coin-edge"></div>
+                    <div class="coin-edge"></div>
+
+                    <!-- Heads -->
+                    <div class="coin-face coin-heads">
+                        <img
+                            src="assets/coin/coin-heads.webp"
+                            alt=""
+                        >
+                    </div>
+
+                    <!-- Tails -->
+                    <div class="coin-face coin-tails">
+                        <img
+                            src="assets/coin/coin-tails.webp"
+                            alt=""
+                        >
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Coin Result -->
+    <p id="coin-result" aria-live="polite">
+        Trust your fate
+    </p>
+
+    <!-- Flip Button -->
+    <button id="flip-coin" type="button">
+        Flip Coin
+    </button>
+
+    <!-- Flavor Text -->
+    <p class="coin-note">
+        When indecision strikes, leave it to fate.
+    </p>
+
+</section>
 
 </body>
 </html>
