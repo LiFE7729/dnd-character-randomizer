@@ -316,3 +316,24 @@
     }
 
 }
+
+/* =========================================
+   Center Dice Selection
+   ========================================= */
+
+/* Eight grid tracks allow the bottom three
+   dice buttons to be centered evenly. */
+
+.pouch-selector {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+/* Each dice button occupies two tracks */
+.pouch-selector > .pouch-add-die {
+    grid-column: span 2;
+}
+
+/* Center the second row */
+.pouch-selector > .pouch-add-die:nth-child(5) {
+    grid-column: 2 / span 2;
+}
