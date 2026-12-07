@@ -223,14 +223,13 @@ function removePouchDie(index) {
         return;
     }
 
+    // Remove only the selected die.
     pouchState.dice.splice(index, 1);
 
-    resetPouchResults();
-
+    // Preserve remaining dice results and recalculate total.
     renderDicePouch();
 
 }
-
 
 /* Reset previous results without removing dice */
 
