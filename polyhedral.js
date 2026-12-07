@@ -238,51 +238,64 @@ const PolyhedralDice = (() => {
        pentagonal antiprism.
     */
 
-    function createD10Vertices() {
 
-        const antiprism = [];
+/* D10 — Pentagonal Trapezohedron
 
-        const height = Math.sqrt(
-            Math.sin(Math.PI / 5) ** 2 -
-            Math.sin(Math.PI / 10) ** 2
-        );
+   Compact tabletop proportions with
+   broad shoulders and shorter points.
+*/
 
-        for (let i = 0; i < 5; i++) {
+function createD10Vertices() {
 
-            const angle = i * Math.PI * 2 / 5;
+    const antiprism = [];
 
-            antiprism.push([
-                Math.cos(angle),
-                Math.sin(angle),
-                height
-            ]);
+    const height = Math.sqrt(
+        Math.sin(Math.PI / 5) ** 2 -
+        Math.sin(Math.PI / 10) ** 2
+    );
 
-            antiprism.push([
-                Math.cos(angle + Math.PI / 5),
-                Math.sin(angle + Math.PI / 5),
-                -height
-            ]);
+    for (let i = 0; i < 5; i++) {
 
-        }
+        const angle = i * Math.PI * 2 / 5;
 
-        /* Convert each antiprism face into
-           a vertex of its dual solid. */
+        antiprism.push([
+            Math.cos(angle),
+            Math.sin(angle),
+            height
+        ]);
 
-        return buildFaces(antiprism).map(face => {
-
-            const distance = dot(
-                face.normal,
-                face.center
-            );
-
-            return face.normal.map(
-                value => value / distance
-            );
-
-        });
+        antiprism.push([
+            Math.cos(angle + Math.PI / 5),
+            Math.sin(angle + Math.PI / 5),
+            -height
+        ]);
 
     }
 
+    /* Controls the pole-to-pole proportions.
+       Lower values produce shorter points. */
+
+    const polarScale = 0.68;
+
+    /* Construct the dual solid while
+       preserving all ten kite-shaped faces. */
+
+    return buildFaces(antiprism).map(face => {
+
+        const distance = dot(
+            face.normal,
+            face.center
+        );
+
+        return face.normal.map(
+            (value, axis) =>
+                (value / distance) *
+                (axis === 2 ? polarScale : 1)
+        );
+
+    });
+
+}
 
     /* D12 — Dodecahedron */
 
@@ -448,28 +461,114 @@ const PolyhedralDice = (() => {
        Landing Orientation
        ===================================== */
 
-    function landing(model, value) {
 
-        const face = model.faces.find(
-            face => face.value === value
+function landing(model, value) {
+
+    const face = model.faces.find(
+        face => face.value === value
+    );
+
+    if (!face) {
+
+        throw new Error(
+            `Invalid D${model.sides} result: ${value}`
         );
-
-        if (!face) {
-
-            throw new Error(
-                `Invalid D${model.sides} result: ${value}`
-            );
-
-        }
-
-        return [
-            face.right,
-            face.up,
-            face.normal
-        ];
 
     }
 
+    /* Default face-forward orientation */
+
+    let orientation = [
+        face.right,
+        face.up,
+        face.normal
+    ];
+
+
+    /* =====================================
+       D8 — Broad triangular front face
+       ===================================== */
+
+    if (model.sides === 8) {
+
+        const tilt = axisRotation(
+            [1, 0, 0],
+            -12 * Math.PI / 180
+        );
+
+        orientation = multiply(
+            tilt,
+            orientation
+        );
+
+    }
+
+
+    /* =====================================
+       D10 — Upright kite-shaped front face
+       ===================================== */
+
+    if (model.sides === 10) {
+
+        /* Identify the polar vertex belonging
+           to the selected kite-shaped face. */
+
+        const poleIndex = face.indices.reduce(
+            (best, index) =>
+
+                Math.abs(model.vertices[index][2]) >
+                Math.abs(model.vertices[best][2])
+                    ? index
+                    : best
+        );
+
+        /* Align the selected face with its
+           long point facing upward. */
+
+        const poleDirection = subtract(
+            model.vertices[poleIndex],
+            face.center
+        );
+
+        const up = normalize(
+
+            poleDirection.map(
+                (component, axis) =>
+                    component -
+                    dot(poleDirection, face.normal) *
+                    face.normal[axis]
+            )
+
+        );
+
+        const right = normalize(
+            cross(up, face.normal)
+        );
+
+        orientation = [
+            right,
+            up,
+            face.normal
+        ];
+
+        /* Reveal a little more of the
+           surrounding geometry for depth. */
+
+        const tilt = axisRotation(
+            [1, 0, 0],
+            -8 * Math.PI / 180
+        );
+
+        orientation = multiply(
+            tilt,
+            orientation
+        );
+
+    }
+
+    return orientation;
+
+}
 
     /* =====================================
        Ivory Material and Lighting
