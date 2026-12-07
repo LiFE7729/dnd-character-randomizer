@@ -316,7 +316,7 @@ function renderDicePouch() {
         const emptyMessage = document.createElement("p");
 
         emptyMessage.className = "pouch-empty";
-        emptyMessage.textContent = "Your dice pouch is empty.";
+        emptyMessage.textContent = "Your dice tray is empty.";
 
         pouchTray.appendChild(emptyMessage);
 
