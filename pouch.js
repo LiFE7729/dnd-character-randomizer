@@ -39,58 +39,220 @@ const pouchClearButton = document.getElementById("pouch-clear");
 const pouchRerollButton = document.getElementById("pouch-reroll");
 
 
+
 /* =========================================
    SVG Dice Artwork
+   Individually Shaded Brass Faces
+   ========================================= */
+
+const POUCH_BRASS = {
+
+    highlight: "#c5aa7b",
+    primary: "#b88642",
+    secondary: "#91613a",
+    shaded: "#795124",
+    shadow: "#634019",
+    deep: "#50321e",
+    edge: "#d9a450",
+    text: "#eedcc0",
+    textOutline: "#38271b"
+
+};
+
+
+/* =========================================
+   Individual Dice Face Geometry
    ========================================= */
 
 const POUCH_DICE_SHAPES = {
 
+    /* D4 — Tetrahedron */
+
     4: {
-        outline: "50,8 94,85 6,85",
-        edges: "M50 8L50 65L6 85M50 65L94 85",
-        labelY: 62
+
+        labelX: 43,
+        labelY: 62,
+
+        faces: [
+
+            ["M50 7L95 85H5Z", "primary"],
+
+            ["M50 7L70 70L95 85Z", "shaded"],
+
+            ["M5 85L70 70L95 85Z", "shadow"],
+
+            ["M50 7L70 70L5 85Z", "highlight"]
+
+        ]
+
     },
+
+
+    /* D6 — Cube */
 
     6: {
-        outline: "12,25 50,7 88,25 88,73 50,93 12,73",
-        edges: "M12 25L50 45L88 25M50 45V93",
-        labelY: 37
+
+        labelX: 50,
+        labelY: 37,
+
+        faces: [
+
+            ["M50 7L91 29L50 50L9 29Z", "highlight"],
+
+            ["M9 29L50 50V95L9 73Z", "secondary"],
+
+            ["M50 50L91 29V73L50 95Z", "shaded"]
+
+        ]
+
     },
+
+
+    /* D8 — Octahedron */
 
     8: {
-        outline: "50,5 92,50 50,95 8,50",
-        edges: "M50 5L29 50L50 95L71 50Z M8 50H92",
-        labelY: 46
+
+        labelX: 50,
+        labelY: 64,
+
+        faces: [
+
+            ["M50 5L91 32L94 77L50 98L6 77L9 32Z",
+                "shaded"],
+
+            ["M50 5L9 32L6 77Z", "secondary"],
+
+            ["M50 5L91 32L94 77Z", "shaded"],
+
+            ["M50 5L6 77H94Z", "primary"],
+
+            ["M6 77H94L50 98Z", "shadow"]
+
+        ]
+
     },
+
+
+    /* D10 — Pentagonal Trapezohedron */
 
     10: {
-        outline: "50,5 90,34 82,72 50,95 18,72 10,34",
-        edges: "M50 5L25 43L50 95L75 43Z M10 34L25 43L75 43L90 34",
-        labelY: 65
+
+        labelX: 50,
+        labelY: 59,
+
+        faces: [
+
+            ["M50 5L96 40V63L50 96L4 63V40Z",
+                "shaded"],
+
+            ["M50 5L4 40V63H21Z", "secondary"],
+
+            ["M50 5L96 40V63H79Z", "shaded"],
+
+            ["M50 5L79 63L50 78L21 63Z", "primary"],
+
+            ["M4 63L21 63L50 78L50 96Z", "shadow"],
+
+            ["M96 63H79L50 78V96Z", "deep"]
+
+        ]
+
     },
+
+
+    /* D12 — Dodecahedron */
 
     12: {
-        outline: "50,5 78,14 95,40 88,75 65,94 35,94 12,75 5,40 22,14",
-        edges: "M50 24L77 44L67 76H33L23 44Z M50 5V24M95 40L77 44M65 94L67 76M35 94L33 76M5 40L23 44",
-        labelY: 60
+
+        labelX: 50,
+        labelY: 60,
+
+        faces: [
+
+            ["M50 4L78 14L95 40L88 75L65 94H35L12 75L5 40L22 14Z",
+                "shaded"],
+
+            ["M50 4L78 14L95 40L77 44L50 24Z",
+                "secondary"],
+
+            ["M50 4L22 14L5 40L23 44L50 24Z",
+                "highlight"],
+
+            ["M50 24L77 44L67 76H33L23 44Z",
+                "primary"],
+
+            ["M33 76H67L65 94H35Z",
+                "shadow"],
+
+            ["M77 44L95 40L88 75L65 94L67 76Z",
+                "shaded"],
+
+            ["M23 44L5 40L12 75L35 94L33 76Z",
+                "secondary"]
+
+        ]
+
     },
+
+
+    /* D20 — Icosahedron */
 
     20: {
-        outline: "50,5 90,27 90,73 50,95 10,73 10,27",
-        edges: "M50 5L25 33H75Z M25 33L50 77L75 33M10 27L25 33L10 73L50 77L90 73L75 33L90 27M50 77V95",
-        labelY: 56
-    },
 
-    100: {
-        outline: "50,5 90,34 82,72 50,95 18,72 10,34",
-        edges: "M50 5L25 43L50 95L75 43Z M10 34L25 43L75 43L90 34",
-        labelY: 61
+        labelX: 50,
+        labelY: 56,
+
+        faces: [
+
+            ["M50 5L90 27V73L50 95L10 73V27Z",
+                "shaded"],
+
+            ["M50 5L25 33H75Z",
+                "highlight"],
+
+            ["M25 33H75L50 77Z",
+                "primary"],
+
+            ["M10 27L50 5L25 33Z",
+                "secondary"],
+
+            ["M90 27L50 5L75 33Z",
+                "secondary"],
+
+            ["M10 27L25 33L10 73Z",
+                "shaded"],
+
+            ["M90 27L75 33L90 73Z",
+                "shadow"],
+
+            ["M10 73L25 33L50 77Z",
+                "secondary"],
+
+            ["M90 73L75 33L50 77Z",
+                "shaded"],
+
+            ["M10 73L50 77L50 95Z",
+                "shadow"],
+
+            ["M90 73L50 77L50 95Z",
+                "deep"]
+
+        ]
+
     }
 
 };
 
 
-/* Generate an SVG for the specified die */
+/* D100 uses the same physical profile
+   as the D10 percentile die. */
+
+POUCH_DICE_SHAPES[100] = POUCH_DICE_SHAPES[10];
+
+
+/* =========================================
+   Generate Shaded Brass SVG
+   ========================================= */
 
 function createPouchDieSVG(sides, value) {
 
@@ -98,11 +260,33 @@ function createPouchDieSVG(sides, value) {
 
     const label = String(value);
 
+    /* Adjust font size for longer numbers */
+
     const fontSize = label.length >= 3
-        ? 17
+        ? 21
         : label.length === 2
-            ? 23
+            ? 25
             : 30;
+
+
+    /* Render each individually shaded face */
+
+    const faces = shape.faces.map(
+        ([path, color]) => `
+
+            <path
+                d="${path}"
+                fill="${POUCH_BRASS[color]}"
+                stroke="${POUCH_BRASS.edge}"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+            />
+
+        `
+    ).join("");
+
+
+    /* Construct the complete dice icon */
 
     return `
 
@@ -112,32 +296,18 @@ function createPouchDieSVG(sides, value) {
             aria-hidden="true"
         >
 
-            <polygon
-                points="${shape.outline}"
-                fill="#91613a"
-                stroke="#d9a450"
-                stroke-width="2.5"
-                stroke-linejoin="round"
-            />
-
-            <path
-                d="${shape.edges}"
-                fill="none"
-                stroke="#d9a450"
-                stroke-width="1.5"
-                stroke-linejoin="round"
-            />
+            ${faces}
 
             <text
-                x="50"
+                x="${shape.labelX}"
                 y="${shape.labelY}"
                 text-anchor="middle"
                 font-family="Georgia, serif"
                 font-weight="bold"
                 font-size="${fontSize}"
-                fill="#eedcc0"
-                stroke="#38271b"
-                stroke-width="2"
+                fill="${POUCH_BRASS.text}"
+                stroke="${POUCH_BRASS.textOutline}"
+                stroke-width="1.5"
                 paint-order="stroke fill"
             >${label}</text>
 
@@ -146,7 +316,6 @@ function createPouchDieSVG(sides, value) {
     `;
 
 }
-
 
 /* =========================================
    Dice Selection
