@@ -1253,3 +1253,108 @@ header .toolbar {
 #summary-class-magic:empty {
     display: none;
 }
+/* =========================================
+   28 — Category Panel Alignment
+   ========================================= */
+
+/* Standardize category layout */
+.category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+/* Anchor category headings at the top */
+.category > h2 {
+    margin: 0 0 8px;
+}
+
+/* Center results within available space */
+.category > .result {
+    margin-top: auto;
+    margin-bottom: 0;
+    line-height: 1.2;
+}
+
+/* Maintain consistent detail spacing */
+.category > .details {
+    min-height: 20px;
+    margin: 0;
+}
+
+/* Anchor roll buttons toward the bottom */
+.category > button {
+    margin-top: auto;
+    margin-bottom: 0;
+}
+
+/* Reserve detail space for categories without details */
+.category:not(:has(> .details)) > .result {
+    margin-bottom: 20px;
+}
+
+
+/* =========================================
+   29 — Weapon Magic Refinement
+   ========================================= */
+
+/* Allow weapon magic cards to fill the panel */
+.weapon-magic-grid {
+    width: 100%;
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+/* Standardize individual weapon magic cards */
+.weapon-magic-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 16px 8px;
+    gap: 10px;
+}
+
+/* Prevent awkward magic result wrapping */
+#primary-magic-result,
+#secondary-magic-result {
+    font-size: clamp(16px, 1.2vw, 22px);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Align individual magic roll buttons */
+.weapon-magic-card button {
+    margin-top: auto;
+}
+
+/* Keep the combined magic button centered */
+#roll-weapon-magic {
+    margin-top: auto;
+}
+
+
+/* =========================================
+   30 — Responsive Alignment
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .category {
+        gap: 10px;
+    }
+
+    .weapon-magic-card {
+        padding: 14px 10px;
+    }
+
+    #primary-magic-result,
+    #secondary-magic-result {
+        font-size: 20px;
+        white-space: normal;
+    }
+
+}
