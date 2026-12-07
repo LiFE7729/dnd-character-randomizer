@@ -395,3 +395,26 @@
     }
 
 }
+/* =========================================
+   Selective Dice Rolling
+   ========================================= */
+
+/* Full-width Reroll All button */
+#pouch-reroll {
+    grid-column: 1 / -1;
+}
+
+/* Highlight dice awaiting their first roll */
+#pouch-panel .pouch-selected-die.pouch-unrolled {
+    border-color: var(--brass);
+}
+
+/* Maintain consistent result spacing */
+.pouch-die-value {
+    min-height: 18px;
+}
+
+/* Prevent highlighting during animation */
+#pouch-tray.pouch-rolling .pouch-unrolled {
+    border-color: var(--border);
+}
