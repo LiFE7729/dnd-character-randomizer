@@ -418,3 +418,81 @@
 #pouch-tray.pouch-rolling .pouch-unrolled {
     border-color: var(--border);
 }
+
+/* =========================================
+   Numbered 3D D6 Integration
+   ========================================= */
+
+/* Reuse the existing 3D cube engine
+   within the smaller Dice Pouch tray. */
+
+#pouch-panel .pouch-cube-container {
+
+    --die-size: 30px;
+
+    position: relative;
+    display: block;
+
+    width: var(--die-size);
+    height: calc(var(--die-size) + 20px);
+
+    margin: auto;
+
+    perspective: 450px;
+    overflow: visible;
+
+    pointer-events: none;
+
+}
+
+/* Match the existing polyhedral canvas space */
+
+.pouch-cube-stage {
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 64px;
+
+    aspect-ratio: 6 / 7;
+
+    pointer-events: none;
+
+}
+
+/* Scale the shadow to the smaller cube */
+
+#pouch-panel .pouch-cube-container .dice-shadow {
+
+    height: 8px;
+    filter: blur(3px);
+
+}
+
+/* Keep the numerals consistent with stat dice */
+
+#pouch-panel .pouch-cube-container .dice-number {
+
+    font-size: calc(var(--die-size) * 0.62);
+
+}
+
+
+/* =========================================
+   Mobile D6 Adjustments
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .pouch-cube-stage {
+        max-width: 52px;
+    }
+
+    #pouch-panel .pouch-cube-container {
+        --die-size: 26px;
+    }
+
+}
+
