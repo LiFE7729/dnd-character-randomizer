@@ -489,16 +489,39 @@ faces.forEach((face, index) => {
     }
 
 
-    const models = {
+const models = {
 
-        4: createModel(4, d4Vertices),
-        8: createModel(8, d8Vertices),
-        10: createModel(10, createD10Vertices()),
-        12: createModel(12, createD12Vertices()),
-        20: createModel(20, d20Vertices)
+    4: createModel(4, d4Vertices),
+    8: createModel(8, d8Vertices),
+    10: createModel(10, createD10Vertices()),
+    12: createModel(12, createD12Vertices()),
+    20: createModel(20, d20Vertices)
 
-    };
+};
 
+
+/* =====================================
+   D% — Percentile Tens Die
+   ===================================== */
+
+/* Reuse the approved D10 geometry while
+   assigning independent face values. */
+
+models.percentile = {
+
+    ...models[10],
+
+    faces: models[10].faces.map(face => ({
+
+        ...face,
+
+        value: (face.value % 10) * 10
+
+    })),
+
+    percentile: true
+
+};
 
     /* =====================================
        Landing Orientation
@@ -810,6 +833,12 @@ function landing(model, value) {
 
             const value = face.value;
 
+/* Format percentile markings as two digits. */
+
+const displayValue = model.percentile
+    ? String(value).padStart(2, "0")
+    : String(value);
+
             ctx.fillStyle = "#38271b";
 
             /* Adjust number size to suit the
@@ -823,18 +852,16 @@ function landing(model, value) {
                 20: 34
             };
 
-            const fontSize =
-                fontSizes[model.sides] *
-                (value >= 10 ? 0.85 : 1);
-
+const fontSize =
+    fontSizes[model.sides] *
+    (displayValue.length >= 2 ? 0.85 : 1);
             ctx.font =
                 `bold ${fontSize}px Georgia, serif`;
 
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
-            ctx.fillText(value, 0, 0);
-
+ctx.fillText(displayValue, 0, 0);
 
             /* Distinguish six from nine */
 
@@ -926,10 +953,12 @@ function landing(model, value) {
 
         }
 
-        const start =
-            canvas.dieOrientation ||
-            landing(model, model.sides);
-
+const start =
+    canvas.dieOrientation ||
+    landing(
+        model,
+        model.percentile ? 0 : model.sides
+    );
         const relative = multiply(
             start,
             transpose(end)
