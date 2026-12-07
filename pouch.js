@@ -2,6 +2,7 @@
 /* =========================================
    DICE POUCH
    Version 1.3
+   3D D20 Integration
    ========================================= */
 
 const POUCH_MAX_DICE = 12;
@@ -10,12 +11,21 @@ const POUCH_DICE_TYPES = [
     4, 6, 8, 10, 12, 20, 100
 ];
 
-/* Dice Pouch State */
+
+/* =========================================
+   Dice Pouch State
+   ========================================= */
+
 const pouchState = {
-    dice: []
+    dice: [],
+    rolling: false
 };
 
-/* Interface References */
+
+/* =========================================
+   Interface References
+   ========================================= */
+
 const pouchSelector = document.getElementById("pouch-selector");
 const pouchTray = document.getElementById("pouch-tray");
 const pouchCount = document.getElementById("pouch-count");
@@ -78,6 +88,7 @@ const POUCH_DICE_SHAPES = {
 
 
 /* Generate an SVG for the specified die */
+
 function createPouchDieSVG(sides, value) {
 
     const shape = POUCH_DICE_SHAPES[sides];
@@ -91,6 +102,7 @@ function createPouchDieSVG(sides, value) {
             : 30;
 
     return `
+
         <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 100 100"
@@ -127,6 +139,7 @@ function createPouchDieSVG(sides, value) {
             >${label}</text>
 
         </svg>
+
     `;
 
 }
@@ -137,6 +150,7 @@ function createPouchDieSVG(sides, value) {
    ========================================= */
 
 /* Build the seven dice selection buttons */
+
 function renderPouchSelector() {
 
     pouchSelector.innerHTML = "";
@@ -172,9 +186,11 @@ function renderPouchSelector() {
 
 
 /* Add a die to the pouch */
+
 function addPouchDie(sides) {
 
     if (
+        pouchState.rolling ||
         !POUCH_DICE_TYPES.includes(sides) ||
         pouchState.dice.length >= POUCH_MAX_DICE
     ) {
@@ -187,6 +203,7 @@ function addPouchDie(sides) {
     });
 
     /* A changed selection requires a new roll */
+
     resetPouchResults();
 
     renderDicePouch();
@@ -195,9 +212,14 @@ function addPouchDie(sides) {
 
 
 /* Remove an individual die */
+
 function removePouchDie(index) {
 
-    if (index < 0 || index >= pouchState.dice.length) {
+    if (
+        pouchState.rolling ||
+        index < 0 ||
+        index >= pouchState.dice.length
+    ) {
         return;
     }
 
@@ -211,6 +233,7 @@ function removePouchDie(index) {
 
 
 /* Reset previous results without removing dice */
+
 function resetPouchResults() {
 
     pouchState.dice.forEach(die => {
@@ -227,26 +250,133 @@ function resetPouchResults() {
    ========================================= */
 
 /* Roll every selected die independently */
-function rollPouchDice() {
 
-    if (pouchState.dice.length === 0) {
+async function rollPouchDice() {
+
+    if (
+        pouchState.rolling ||
+        pouchState.dice.length === 0
+    ) {
         return;
     }
 
-    pouchState.dice.forEach(die => {
+    pouchState.rolling = true;
 
-        die.value =
-            Math.floor(Math.random() * die.sides) + 1;
 
-    });
+    /* Determine all final results before animation */
 
-    renderDicePouch();
+    const values = pouchState.dice.map(die =>
+
+        Math.floor(Math.random() * die.sides) + 1
+
+    );
+
+
+    /* Lock controls during the roll */
+
+    pouchTray.classList.add("pouch-rolling");
+
+    pouchSelector.querySelectorAll("button")
+        .forEach(button => {
+
+            button.disabled = true;
+
+        });
+
+    pouchTray.querySelectorAll("button")
+        .forEach(button => {
+
+            button.disabled = true;
+
+        });
+
+    pouchRollButton.disabled = true;
+    pouchClearButton.disabled = true;
+
+    pouchTotal.textContent = "...";
+    pouchStatus.textContent = "Rolling dice...";
+
+
+    try {
+
+        const buttons = Array.from(
+
+            pouchTray.querySelectorAll(
+                ".pouch-selected-die"
+            )
+
+        );
+
+
+        /* Animate the supported 3D dice */
+
+        await Promise.all(
+
+            pouchState.dice.map((die, index) => {
+
+                /* Three-dimensional D20 */
+
+                if (die.sides === 20) {
+
+                    const canvas = buttons[index]
+                        .querySelector("canvas");
+
+                    return PolyhedralDice.animateD20(
+                        canvas,
+                        values[index],
+                        index
+                    );
+
+                }
+
+
+                /* Other dice remain instantaneous
+                   until their geometry is implemented. */
+
+                return Promise.resolve();
+
+            })
+
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Dice Pouch animation interrupted.",
+            error
+        );
+
+    } finally {
+
+        /* Preserve the correct results */
+
+        pouchState.dice.forEach((die, index) => {
+
+            die.value = values[index];
+
+        });
+
+
+        /* Unlock the Dice Pouch */
+
+        pouchState.rolling = false;
+
+        pouchTray.classList.remove("pouch-rolling");
+
+        renderDicePouch();
+
+    }
 
 }
 
 
-/* Empty the pouch completely */
+/* Empty the dice tray completely */
+
 function clearPouchDice() {
+
+    if (pouchState.rolling) {
+        return;
+    }
 
     pouchState.dice = [];
 
@@ -260,6 +390,7 @@ function clearPouchDice() {
    ========================================= */
 
 /* Generate a grouped formula such as 2D6 + 1D20 */
+
 function getPouchFormula() {
 
     return POUCH_DICE_TYPES
@@ -283,6 +414,7 @@ function getPouchFormula() {
 
 
 /* Calculate the combined result */
+
 function getPouchTotal() {
 
     if (
@@ -310,54 +442,114 @@ function renderDicePouch() {
 
     const count = pouchState.dice.length;
 
+
     /* Empty tray message */
+
     if (count === 0) {
 
         const emptyMessage = document.createElement("p");
 
         emptyMessage.className = "pouch-empty";
-        emptyMessage.textContent = "Your dice tray is empty.";
+
+        emptyMessage.textContent =
+            "Your dice tray is empty.";
 
         pouchTray.appendChild(emptyMessage);
 
     } else {
 
         /* Render each selected die */
+
         pouchState.dice.forEach((die, index) => {
 
             const button = document.createElement("button");
 
             button.type = "button";
+
             button.className = "pouch-selected-die";
 
             button.title = `Remove D${die.sides}`;
 
+            button.disabled = pouchState.rolling;
+
             button.setAttribute(
+
                 "aria-label",
+
                 `Remove D${die.sides}, ${
                     die.value === null
                         ? "not rolled"
                         : `result ${die.value}`
                 }`
+
             );
 
-            button.innerHTML = `
 
-                <span
-                    class="pouch-remove"
-                    aria-hidden="true"
-                >&times;</span>
+            /* Remove indicator */
 
-                ${createPouchDieSVG(
-                    die.sides,
-                    die.value === null ? "?" : die.value
-                )}
+            const remove = document.createElement("span");
 
-                <span class="pouch-die-type">
-                    D${die.sides}
-                </span>
+            remove.className = "pouch-remove";
 
-            `;
+            remove.setAttribute("aria-hidden", "true");
+
+            remove.textContent = "×";
+
+            button.appendChild(remove);
+
+
+            /* Render the 3D D20 */
+
+            if (die.sides === 20) {
+
+                const canvas = PolyhedralDice.createD20(
+                    die.value ?? 20
+                );
+
+                button.appendChild(canvas);
+
+            } else {
+
+                /* Retain SVG artwork for dice that
+                   do not yet have 3D geometry. */
+
+                button.insertAdjacentHTML(
+
+                    "beforeend",
+
+                    createPouchDieSVG(
+                        die.sides,
+                        die.value ?? "?"
+                    )
+
+                );
+
+            }
+
+
+            /* Individual result */
+
+            const result = document.createElement("span");
+
+            result.className = "pouch-die-value";
+
+            result.textContent = die.value ?? "—";
+
+            button.appendChild(result);
+
+
+            /* Dice type label */
+
+            const type = document.createElement("span");
+
+            type.className = "pouch-die-type";
+
+            type.textContent = `D${die.sides}`;
+
+            button.appendChild(type);
+
+
+            /* Remove the selected die */
 
             button.addEventListener("click", function () {
 
@@ -371,37 +563,58 @@ function renderDicePouch() {
 
     }
 
+
     /* Update dice count */
+
     pouchCount.textContent =
         `${count} / ${POUCH_MAX_DICE}`;
 
+
     /* Update roll formula */
+
     pouchFormula.textContent = getPouchFormula();
 
-    /* Update total */
+
+    /* Update combined total */
+
     const total = getPouchTotal();
 
     pouchTotal.textContent =
         total === null ? "—" : total;
 
+
     /* Enforce the maximum dice limit */
+
     pouchSelector.querySelectorAll(
         ".pouch-add-die"
     ).forEach(button => {
 
-        button.disabled = count >= POUCH_MAX_DICE;
+        button.disabled =
+
+            pouchState.rolling ||
+            count >= POUCH_MAX_DICE;
 
     });
 
-    /* Update control availability */
-    pouchRollButton.disabled = count === 0;
-    pouchClearButton.disabled = count === 0;
 
-    /* Display limit notification */
+    /* Update control availability */
+
+    pouchRollButton.disabled =
+        pouchState.rolling || count === 0;
+
+    pouchClearButton.disabled =
+        pouchState.rolling || count === 0;
+
+
+    /* Display tray status */
+
     pouchStatus.textContent =
-        count >= POUCH_MAX_DICE
-            ? "Your dice tray is full."
-            : "";
+
+        pouchState.rolling
+            ? "Rolling dice..."
+            : count >= POUCH_MAX_DICE
+                ? "Your dice tray is full."
+                : "";
 
 }
 
