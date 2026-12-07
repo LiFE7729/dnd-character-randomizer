@@ -1358,3 +1358,83 @@ header .toolbar {
     }
 
 }
+/* =========================================
+   31 — Tactile Button Effects
+   ========================================= */
+
+/* Standard raised button appearance */
+button:not(.die):not(.ability):not(:disabled) {
+    --button-depth: #795124;
+    --button-glow: rgba(217, 164, 80, 0.30);
+
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.30),
+        0 3px 0 var(--button-depth),
+        0 5px 9px rgba(0, 0, 0, 0.40);
+
+    transition:
+        filter 150ms ease,
+        transform 150ms ease,
+        box-shadow 150ms ease;
+}
+
+/* Dark leather buttons */
+button.secondary:not(.die):not(.ability) {
+    --button-depth: #241810;
+}
+
+/* Crimson wax buttons */
+#randomize-all,
+#copy-character {
+    --button-depth: #491b17;
+    --button-glow: rgba(150, 62, 53, 0.40);
+}
+
+/* Hover lighting */
+button:not(.die):not(.ability):not(:disabled):hover {
+    filter: brightness(1.15);
+
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.30),
+        0 3px 0 var(--button-depth),
+        0 0 14px var(--button-glow);
+}
+
+/* Physical pressed effect */
+button:not(.die):not(.ability):not(:disabled):active {
+    transform: translateY(3px);
+
+    box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.40);
+}
+
+/* Disabled buttons remain flat */
+button:not(.die):not(.ability):disabled {
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: default;
+}
+
+/* Visible keyboard navigation */
+button:not(.die):not(.ability):focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   32 — Reduced Motion Accessibility
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    button:not(.die):not(.ability) {
+        transition: none;
+    }
+
+    button:not(.die):not(.ability):not(:disabled):active {
+        transform: none;
+    }
+
+}
