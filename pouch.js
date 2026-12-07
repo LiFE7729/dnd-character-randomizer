@@ -808,13 +808,6 @@ function renderDicePouch() {
             button.appendChild(remove);
 
 
-            /* Render supported three-dimensional dice */
-
-            if (PolyhedralDice.supports(die.sides)) {
-
-                const canvas = PolyhedralDice.createDie(
-                    die.sides,
-
 /* Render the numbered three-dimensional D6. */
 
 if (die.sides === 6) {
