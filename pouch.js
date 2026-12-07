@@ -4,7 +4,7 @@
    Version 1.3
    ========================================= */
 
-const POUCH_MAX_DICE = 10;
+const POUCH_MAX_DICE = 12;
 
 const POUCH_DICE_TYPES = [
     4, 6, 8, 10, 12, 20, 100
@@ -400,7 +400,7 @@ function renderDicePouch() {
     /* Display limit notification */
     pouchStatus.textContent =
         count >= POUCH_MAX_DICE
-            ? "Your dice pouch is full."
+            ? "Your dice tray is full."
             : "";
 
 }
