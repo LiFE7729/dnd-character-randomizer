@@ -431,11 +431,54 @@ function createD10Vertices() {
 
         });
 
-        faces.forEach((face, index) => {
+faces.forEach((face, index) => {
 
-            face.value = labels[index];
+    face.value = labels[index];
 
-        });
+    /* Align D10 numerals with the polar point
+       of each kite-shaped face. */
+
+    if (sides === 10) {
+
+        const poleIndex = face.indices.reduce(
+            (best, index) =>
+
+                Math.abs(vertices[index][2]) >
+                Math.abs(vertices[best][2])
+                    ? index
+                    : best
+        );
+
+        const poleDirection = subtract(
+            vertices[poleIndex],
+            face.center
+        );
+
+        const projection = dot(
+            poleDirection,
+            face.normal
+        );
+
+        /* Establish the upright direction
+           along the surface of the face. */
+
+        face.up = normalize(
+
+            poleDirection.map(
+                (component, axis) =>
+                    component -
+                    projection * face.normal[axis]
+            )
+
+        );
+
+        face.right = normalize(
+            cross(face.up, face.normal)
+        );
+
+    }
+
+});
 
         return {
             sides: sides,
