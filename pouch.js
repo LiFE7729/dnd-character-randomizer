@@ -2,14 +2,57 @@
 /* =========================================
    DICE POUCH
    Version 1.3
-   Polyhedral Dice and Selective Rolling
+   Complete Eight-Dice Collection
    ========================================= */
 
 const POUCH_MAX_DICE = 12;
 
 const POUCH_DICE_TYPES = [
-    4, 6, 8, 10, 12, 20, 100
+    4, 6, 8, 10, 12, 20, "percentile", 100
 ];
+
+
+/* =========================================
+   Dice Type and Value Formatting
+   ========================================= */
+
+function getPouchDieLabel(sides) {
+
+    return sides === "percentile"
+        ? "D%"
+        : `D${sides}`;
+
+}
+
+
+function formatPouchDieValue(sides, value) {
+
+    if (value === null) {
+        return "—";
+    }
+
+    return sides === "percentile"
+        ? String(value).padStart(2, "0")
+        : String(value);
+
+}
+
+
+function generatePouchDieValue(sides) {
+
+    if (sides === "percentile") {
+
+        return Math.floor(
+            Math.random() * 10
+        ) * 10;
+
+    }
+
+    return Math.floor(
+        Math.random() * sides
+    ) + 1;
+
+}
 
 
 /* =========================================
@@ -37,7 +80,6 @@ const pouchStatus = document.getElementById("pouch-status");
 const pouchRollButton = document.getElementById("pouch-roll");
 const pouchClearButton = document.getElementById("pouch-clear");
 const pouchRerollButton = document.getElementById("pouch-reroll");
-
 
 
 /* =========================================
@@ -244,6 +286,13 @@ const POUCH_DICE_SHAPES = {
 };
 
 
+/* D% — Percentile tens die
+   Reuse the approved brass D10 artwork. */
+
+POUCH_DICE_SHAPES.percentile =
+    POUCH_DICE_SHAPES[10];
+
+
 /* D100 — Spherical brass selection icon */
 
 POUCH_DICE_SHAPES[100] = {
@@ -277,6 +326,7 @@ POUCH_DICE_SHAPES[100] = {
 
 };
 
+
 /* =========================================
    Generate Shaded Brass SVG
    ========================================= */
@@ -286,6 +336,7 @@ function createPouchDieSVG(sides, value) {
     const shape = POUCH_DICE_SHAPES[sides];
 
     const label = String(value);
+
 
     /* Adjust font size for longer numbers */
 
@@ -343,6 +394,7 @@ function createPouchDieSVG(sides, value) {
     `;
 
 }
+
 
 /* =========================================
    Numbered 3D D6 Construction
@@ -691,11 +743,12 @@ async function animatePouchD100(
 
 }
 
+
 /* =========================================
    Dice Selection
    ========================================= */
 
-/* Build the seven dice selection buttons */
+/* Build all eight dice selection buttons. */
 
 function renderPouchSelector() {
 
@@ -708,14 +761,21 @@ function renderPouchSelector() {
         button.type = "button";
         button.className = "pouch-add-die";
 
+        const label = getPouchDieLabel(sides);
+
+        const iconValue =
+            sides === "percentile"
+                ? "00"
+                : sides;
+
         button.setAttribute(
             "aria-label",
-            `Add a D${sides}`
+            `Add a ${label}`
         );
 
         button.innerHTML = `
-            ${createPouchDieSVG(sides, sides)}
-            <span>+ D${sides}</span>
+            ${createPouchDieSVG(sides, iconValue)}
+            <span>+ ${label}</span>
         `;
 
         button.addEventListener("click", function () {
@@ -731,7 +791,7 @@ function renderPouchSelector() {
 }
 
 
-/* Add a die without clearing previous results */
+/* Add a die without clearing previous results. */
 
 function addPouchDie(sides) {
 
@@ -753,7 +813,7 @@ function addPouchDie(sides) {
 }
 
 
-/* Remove only the selected die */
+/* Remove only the selected die. */
 
 function removePouchDie(index) {
 
@@ -784,6 +844,7 @@ function getPouchUnrolledCount() {
 
 }
 
+
 function getPouchRolledCount() {
 
     return pouchState.dice.filter(
@@ -810,7 +871,7 @@ async function rollPouchDice(rerollAll = false) {
     }
 
 
-    /* Identify which dice should be rolled */
+    /* Identify which dice should be rolled. */
 
     const targets = pouchState.dice
 
@@ -828,15 +889,14 @@ async function rollPouchDice(rerollAll = false) {
             index: item.index,
             sides: item.die.sides,
 
-            value:
-                Math.floor(
-                    Math.random() * item.die.sides
-                ) + 1
+            value: generatePouchDieValue(
+                item.die.sides
+            )
 
         }));
 
 
-    /* Nothing new to roll */
+    /* Nothing new to roll. */
 
     if (targets.length === 0) {
         return;
@@ -845,7 +905,7 @@ async function rollPouchDice(rerollAll = false) {
     pouchState.rolling = true;
 
 
-    /* Lock controls during animation */
+    /* Lock controls during animation. */
 
     pouchTray.classList.add("pouch-rolling");
 
@@ -893,7 +953,7 @@ async function rollPouchDice(rerollAll = false) {
         );
 
 
-        /* Animate only the selected roll targets */
+        /* Animate only the selected roll targets. */
 
         const animations = targets.map(
             async (target, animationIndex) => {
@@ -909,62 +969,65 @@ async function rollPouchDice(rerollAll = false) {
                 }
 
 
+                /* Animate the numbered D6 using
+                   our existing cube engine. */
 
-/* Animate the numbered D6 using
-   our existing cube engine. */
+                if (target.sides === 6) {
 
-if (target.sides === 6) {
+                    const container = button.querySelector(
+                        ".pouch-cube-container"
+                    );
 
-    const container = button.querySelector(
-        ".pouch-cube-container"
-    );
+                    await animate3DDie(
+                        container,
+                        target.value,
+                        animationIndex % 3
+                    );
 
-    await animate3DDie(
-        container,
-        target.value,
-        animationIndex % 3
-    );
-
-}
-
-
-/* Animate supported polyhedral dice. */
-
-else if (PolyhedralDice.supports(target.sides)) {
-
-    const canvas = button.querySelector(
-        "canvas"
-    );
-
-    await PolyhedralDice.animateDie(
-        canvas,
-        target.value,
-        animationIndex
-    );
-
-}
+                }
 
 
-/* Animate the spherical D100. */
+                /* Animate supported polyhedral dice,
+                   including the D% tens die. */
 
-else if (target.sides === 100) {
+                else if (
+                    PolyhedralDice.supports(target.sides)
+                ) {
 
-    const stage = button.querySelector(
-        ".pouch-sphere-stage"
-    );
+                    const canvas = button.querySelector(
+                        "canvas"
+                    );
 
-    await animatePouchD100(
-        stage,
-        target.value,
-        animationIndex
-    );
+                    await PolyhedralDice.animateDie(
+                        canvas,
+                        target.value,
+                        animationIndex
+                    );
 
-}
+                }
+
+
+                /* Animate the spherical D100. */
+
+                else if (target.sides === 100) {
+
+                    const stage = button.querySelector(
+                        ".pouch-sphere-stage"
+                    );
+
+                    await animatePouchD100(
+                        stage,
+                        target.value,
+                        animationIndex
+                    );
+
+                }
+
             }
         );
 
 
-        /* Wait for every animation to settle */
+        /* Wait for every animation to settle. */
 
         const animationResults =
             await Promise.allSettled(animations);
@@ -984,7 +1047,7 @@ else if (target.sides === 100) {
 
     } finally {
 
-        /* Update only the dice that were rolled */
+        /* Update only the dice that were rolled. */
 
         targets.forEach(target => {
 
@@ -994,7 +1057,7 @@ else if (target.sides === 100) {
         });
 
 
-        /* Unlock the Dice Pouch */
+        /* Unlock the Dice Pouch. */
 
         pouchState.rolling = false;
 
@@ -1007,7 +1070,7 @@ else if (target.sides === 100) {
 }
 
 
-/* Roll every die in the tray */
+/* Roll every die in the tray. */
 
 function rerollAllPouchDice() {
 
@@ -1016,7 +1079,7 @@ function rerollAllPouchDice() {
 }
 
 
-/* Empty the dice tray completely */
+/* Empty the dice tray completely. */
 
 function clearPouchDice() {
 
@@ -1035,7 +1098,7 @@ function clearPouchDice() {
    Display Helpers
    ========================================= */
 
-/* Generate a grouped formula such as 2D6 + 1D20 */
+/* Generate a grouped dice formula. */
 
 function getPouchFormula() {
 
@@ -1048,7 +1111,7 @@ function getPouchFormula() {
             ).length;
 
             return count > 0
-                ? `${count}D${sides}`
+                ? `${count}${getPouchDieLabel(sides)}`
                 : null;
 
         })
@@ -1095,7 +1158,7 @@ function renderDicePouch() {
     const rolledCount = getPouchRolledCount();
 
 
-    /* Empty tray message */
+    /* Empty tray message. */
 
     if (count === 0) {
 
@@ -1110,22 +1173,24 @@ function renderDicePouch() {
 
     } else {
 
-        /* Render each selected die */
+        /* Render each selected die. */
 
         pouchState.dice.forEach((die, index) => {
 
             const button = document.createElement("button");
 
+            const label = getPouchDieLabel(die.sides);
+
             button.type = "button";
 
             button.className = "pouch-selected-die";
 
-            button.title = `Remove D${die.sides}`;
+            button.title = `Remove ${label}`;
 
             button.disabled = pouchState.rolling;
 
 
-            /* Identify unrolled dice */
+            /* Identify unrolled dice. */
 
             if (die.value === null) {
 
@@ -1134,20 +1199,27 @@ function renderDicePouch() {
             }
 
 
+            /* Accessible dice description. */
+
             button.setAttribute(
 
                 "aria-label",
 
-                `Remove D${die.sides}, ${
+                `Remove ${label}, ${
                     die.value === null
                         ? "not rolled"
-                        : `result ${die.value}`
+                        : `result ${
+                            formatPouchDieValue(
+                                die.sides,
+                                die.value
+                            )
+                        }`
                 }`
 
             );
 
 
-            /* Remove indicator */
+            /* Remove indicator. */
 
             const remove = document.createElement("span");
 
@@ -1160,69 +1232,83 @@ function renderDicePouch() {
             button.appendChild(remove);
 
 
-/* Render the numbered three-dimensional D6. */
+            /* Render the numbered three-dimensional D6. */
 
-if (die.sides === 6) {
+            if (die.sides === 6) {
 
-    const cube = createPouchD6(
-        die.value ?? 6
-    );
+                const cube = createPouchD6(
+                    die.value ?? 6
+                );
 
-    button.appendChild(cube);
+                button.appendChild(cube);
 
-}
-
-
-/* Render supported polyhedral dice. */
-
-else if (PolyhedralDice.supports(die.sides)) {
-
-    const canvas = PolyhedralDice.createDie(
-        die.sides,
-        die.value ?? die.sides
-    );
-
-    button.appendChild(canvas);
-
-}
+            }
 
 
-/* Render the spherical ivory D100. */
+            /* Render supported polyhedral dice,
+               including the percentile tens die. */
 
-else if (die.sides === 100) {
+            else if (
+                PolyhedralDice.supports(die.sides)
+            ) {
 
-    const sphere = createPouchD100(
-        die.value ?? 100
-    );
+                const defaultValue =
+                    die.sides === "percentile"
+                        ? 0
+                        : die.sides;
 
-    button.appendChild(sphere);
+                const canvas = PolyhedralDice.createDie(
 
-}
+                    die.sides,
+
+                    die.value ?? defaultValue
+
+                );
+
+                button.appendChild(canvas);
+
+            }
 
 
-            /* Individual result */
+            /* Render the spherical ivory D100. */
+
+            else if (die.sides === 100) {
+
+                const sphere = createPouchD100(
+                    die.value ?? 100
+                );
+
+                button.appendChild(sphere);
+
+            }
+
+
+            /* Individual result. */
 
             const result = document.createElement("span");
 
             result.className = "pouch-die-value";
 
-            result.textContent = die.value ?? "—";
+            result.textContent = formatPouchDieValue(
+                die.sides,
+                die.value
+            );
 
             button.appendChild(result);
 
 
-            /* Dice type label */
+            /* Dice type label. */
 
             const type = document.createElement("span");
 
             type.className = "pouch-die-type";
 
-            type.textContent = `D${die.sides}`;
+            type.textContent = label;
 
             button.appendChild(type);
 
 
-            /* Remove the selected die */
+            /* Remove the selected die. */
 
             button.addEventListener("click", function () {
 
@@ -1237,18 +1323,18 @@ else if (die.sides === 100) {
     }
 
 
-    /* Update dice count */
+    /* Update dice count. */
 
     pouchCount.textContent =
         `${count} / ${POUCH_MAX_DICE}`;
 
 
-    /* Update roll formula */
+    /* Update roll formula. */
 
     pouchFormula.textContent = getPouchFormula();
 
 
-    /* Update combined total */
+    /* Update combined total. */
 
     const total = getPouchTotal();
 
@@ -1256,7 +1342,7 @@ else if (die.sides === 100) {
         total === null ? "—" : total;
 
 
-    /* Distinguish partial and completed totals */
+    /* Distinguish partial and completed totals. */
 
     pouchTotalLabel.textContent =
 
@@ -1265,7 +1351,7 @@ else if (die.sides === 100) {
             : "Roll Total";
 
 
-    /* Enforce the maximum dice limit */
+    /* Enforce the maximum dice limit. */
 
     pouchSelector.querySelectorAll(
         ".pouch-add-die"
@@ -1279,7 +1365,7 @@ else if (die.sides === 100) {
     });
 
 
-    /* Update control availability */
+    /* Update control availability. */
 
     pouchRollButton.disabled =
         pouchState.rolling || unrolledCount === 0;
@@ -1291,7 +1377,7 @@ else if (die.sides === 100) {
         pouchState.rolling || rolledCount === 0;
 
 
-    /* Display tray status */
+    /* Display tray status. */
 
     const messages = [];
 
@@ -1330,7 +1416,7 @@ else if (die.sides === 100) {
    Event Listeners
    ========================================= */
 
-/* Roll only newly added dice */
+/* Roll only newly added dice. */
 
 pouchRollButton.addEventListener("click", function () {
 
@@ -1339,7 +1425,7 @@ pouchRollButton.addEventListener("click", function () {
 });
 
 
-/* Reroll every selected die */
+/* Reroll every selected die. */
 
 pouchRerollButton.addEventListener("click", function () {
 
@@ -1348,7 +1434,7 @@ pouchRerollButton.addEventListener("click", function () {
 });
 
 
-/* Clear the dice tray */
+/* Clear the dice tray. */
 
 pouchClearButton.addEventListener(
     "click",
