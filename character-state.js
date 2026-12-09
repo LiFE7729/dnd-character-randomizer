@@ -2,7 +2,8 @@
 /* =========================================
    THE ADVENTURER'S TAVERN
    Version 2.0
-   Independent Campaign Character States
+   Independent Campaign States
+   Character, Ability Scores and Toolkit
    ========================================= */
 
 const TavernCharacterState = (() => {
@@ -30,7 +31,7 @@ const TavernCharacterState = (() => {
 
 
     /* =====================================
-       Capture Character Progress
+       Capture Campaign Progress
        ===================================== */
 
     function captureState() {
@@ -39,16 +40,24 @@ const TavernCharacterState = (() => {
             abilityState
         );
 
+
         /* An interrupted roll must not leave
            the restored dice tray locked. */
 
         savedAbilities.rolling = false;
 
+
+        /* Capture all campaign-specific systems. */
+
         return {
 
             character: cloneState(character),
 
-            abilities: savedAbilities
+            abilities: savedAbilities,
+
+            pouch: cloneState(pouchState.dice),
+
+            coin: captureCoinState()
 
         };
 
@@ -154,6 +163,20 @@ const TavernCharacterState = (() => {
         animationVersion++;
 
         cancel3DDiceAnimations();
+
+
+        /* Restore independent Toolkit results.
+
+           An unused campaign receives an empty
+           Dice Pouch and the original coin state. */
+
+        restorePouchState(
+            states[mode]?.pouch ?? []
+        );
+
+        restoreCoinState(
+            states[mode]?.coin
+        );
 
 
         /* A previously unused campaign begins
