@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="coin.css">
 <link rel="stylesheet" href="toolkit.css">
 <link rel="stylesheet" href="pouch.css">
+<link rel="stylesheet" href="mode.css">
 
 <script src="data.js" defer></script>
 <script src="script.js" defer></script>
@@ -30,6 +31,7 @@
 <script src="toolkit.js" defer></script>
 <script src="polyhedral.js" defer></script>
 <script src="pouch.js" defer></script>
+<script src="mode.js" defer></script>
 
 </head>
 <body>
@@ -638,9 +640,29 @@
 
     </div>
 
+    <!-- Discreet Campaign Mode Switch -->
+    <div class="mode-switch-container">
+
+        <button
+            id="mode-toggle"
+            type="button"
+            title="Switch to Skyrim"
+            aria-label="Switch to Skyrim"
+        >
+
+            <span
+                id="mode-toggle-icon"
+                aria-hidden="true"
+            >S</span>
+
+        </button>
+
+    </div>
+
 </section>
 
 <!-- Floating Coin Panel -->
+
 <section
     id="coin-panel"
     aria-labelledby="coin-heading"
