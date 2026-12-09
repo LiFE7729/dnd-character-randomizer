@@ -59,11 +59,14 @@ function generatePouchDieValue(sides) {
    Dice Pouch State
    ========================================= */
 
+/* Prevent unfinished rolls from affecting another campaign. */
+
+let pouchRollVersion = 0;
+
 const pouchState = {
     dice: [],
     rolling: false
 };
-
 
 /* =========================================
    Interface References
@@ -902,8 +905,9 @@ async function rollPouchDice(rerollAll = false) {
         return;
     }
 
-    pouchState.rolling = true;
+const version = ++pouchRollVersion;
 
+pouchState.rolling = true;
 
     /* Lock controls during animation. */
 
@@ -1045,10 +1049,15 @@ async function rollPouchDice(rerollAll = false) {
 
         });
 
-    } finally {
+} finally {
 
-        /* Update only the dice that were rolled. */
+    /* Ignore completion from a previous campaign. */
 
+    if (version !== pouchRollVersion) {
+        return;
+    }
+
+    /* Update only the dice that were rolled. */
         targets.forEach(target => {
 
             pouchState.dice[target.index].value =
@@ -1066,6 +1075,38 @@ async function rollPouchDice(rerollAll = false) {
         renderDicePouch();
 
     }
+
+}
+
+
+/* =========================================
+   Restore Campaign Dice Pouch
+   ========================================= */
+
+/* Restore a campaign tray and invalidate any
+   unfinished roll from the previous campaign. */
+
+function restorePouchState(dice = []) {
+
+    pouchRollVersion++;
+
+    /* Create independent copies of selected dice. */
+
+    pouchState.dice = dice.map(die => ({
+        ...die
+    }));
+
+    pouchState.rolling = false;
+
+
+    /* Remove any previous rolling indicators. */
+
+    pouchTray.classList.remove("pouch-rolling");
+
+
+    /* Rebuild the restored campaign's dice tray. */
+
+    renderDicePouch();
 
 }
 
