@@ -1,0 +1,159 @@
+
+/* =========================================
+   THE ADVENTURER'S TAVERN
+   Version 2.0
+   Campaign Mode Switching
+   ========================================= */
+
+
+/* =========================================
+   Discreet Toolkit Mode Switch
+   ========================================= */
+
+.mode-switch-container {
+
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+
+    margin-top: 12px;
+    margin-bottom: -8px;
+    margin-left: -8px;
+
+}
+
+
+/* Override the standard raised button styling. */
+
+#toolkit-panel #mode-toggle {
+
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 6px;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+
+    box-shadow: none;
+    transform: none;
+    filter: none;
+
+    color: #b88642;
+
+    opacity: 0.65;
+    cursor: pointer;
+
+    transition:
+        opacity 180ms ease,
+        color 180ms ease,
+        filter 180ms ease;
+
+}
+
+
+/* Subtle hover effect. */
+
+#toolkit-panel #mode-toggle:hover:not(:disabled) {
+
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+
+    opacity: 1;
+    color: #f2ce8e;
+
+    filter: drop-shadow(
+        0 0 5px rgba(217, 164, 80, 0.45)
+    );
+
+}
+
+
+#toolkit-panel #mode-toggle:active:not(:disabled) {
+
+    transform: none;
+    box-shadow: none;
+
+}
+
+
+/* Maintain keyboard accessibility. */
+
+#toolkit-panel #mode-toggle:focus-visible {
+
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+
+    opacity: 1;
+
+}
+
+
+/* Temporary mode icon. */
+
+#mode-toggle-icon {
+
+    display: block;
+
+    width: 24px;
+    height: 24px;
+
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: bold;
+
+    line-height: 24px;
+    text-align: center;
+
+    pointer-events: none;
+
+}
+
+
+/* =========================================
+   Skyrim Mode
+   Temporary Visual Indicator
+   ========================================= */
+
+/* These colors are only for testing.
+   The full Skyrim theme will follow later. */
+
+html[data-mode="skyrim"] #mode-toggle {
+
+    color: #aebbc5;
+
+}
+
+html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
+
+    color: #e4e8eb;
+
+    filter: drop-shadow(
+        0 0 5px rgba(174, 187, 197, 0.45)
+    );
+
+}
+
+
+/* =========================================
+   Reduced Motion
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #toolkit-panel #mode-toggle {
+
+        transition: none;
+
+    }
+
+}
