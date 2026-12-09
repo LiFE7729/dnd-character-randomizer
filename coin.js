@@ -11,8 +11,83 @@ const coinShadow = document.getElementById("coin-shadow");
 const coinResult = document.getElementById("coin-result");
 const coinFlipButton = document.getElementById("flip-coin");
 
+
+/* =========================================
+   Campaign Coin State
+   ========================================= */
+
 let coinFlipping = false;
 let coinAngle = 0;
+
+let coinFlipVersion = 0;
+let coinLastResult = coinResult.textContent;
+let coinActiveAnimations = [];
+
+
+/* Capture the last completed coin result. */
+
+function captureCoinState() {
+
+    return {
+
+        angle: coinAngle,
+        result: coinLastResult
+
+    };
+
+}
+
+
+/* Preserve the original unflipped coin state. */
+
+const coinInitialState = captureCoinState();
+
+
+/* Restore the selected campaign's coin. */
+
+function restoreCoinState(state = coinInitialState) {
+
+    /* Invalidate the previous flip before
+       cancelling its animations. */
+
+    coinFlipVersion++;
+
+    coinActiveAnimations.forEach(
+        animation => animation.cancel()
+    );
+
+    coinActiveAnimations = [];
+
+
+    /* Restore the saved coin state. */
+
+    coinAngle = state.angle;
+    coinLastResult = state.result;
+    coinFlipping = false;
+
+
+    /* Restore the natural resting position. */
+
+    coinFlight.style.transform =
+        "translateY(0px)";
+
+    coinTilt.style.transform =
+        "rotateZ(0deg) rotateY(0deg)";
+
+    coinBody.style.transform =
+        `rotateX(${coinAngle}deg)`;
+
+    coinShadow.style.transform = "scale(1)";
+    coinShadow.style.opacity = "1";
+
+
+    /* Restore the displayed result and controls. */
+
+    coinResult.textContent = coinLastResult;
+
+    coinFlipButton.disabled = false;
+
+}
 
 
 /* =========================================
@@ -26,9 +101,10 @@ async function flipFateCoin() {
         return;
     }
 
-    coinFlipping = true;
-    coinFlipButton.disabled = true;
+const version = ++coinFlipVersion;
 
+coinFlipping = true;
+coinFlipButton.disabled = true;
     coinResult.textContent = "Flipping...";
 
     /* Determine the outcome independently */
@@ -63,8 +139,9 @@ async function flipFateCoin() {
         "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const animations = [];
+const animations = [];
 
+coinActiveAnimations = animations;
     try {
 
         if (
@@ -349,14 +426,35 @@ async function flipFateCoin() {
 
         }
 
-    } catch (error) {
 
-        /* Preserve the outcome if animation is interrupted */
-        console.warn("Coin animation interrupted.", error);
+} catch (error) {
 
-    } finally {
+    /* Only report unexpected interruptions.
+       Switching campaigns intentionally cancels
+       the previous coin animation. */
 
-        /* Establish the final resting position */
+    if (version === coinFlipVersion) {
+
+        console.warn(
+            "Coin animation interrupted.",
+            error
+        );
+
+    }
+
+} finally {
+
+    /* Prevent a cancelled flip from overwriting
+       another campaign's coin state. */
+
+    if (version !== coinFlipVersion) {
+        return;
+    }
+
+    coinActiveAnimations = [];
+
+
+    /* Establish the final resting position */
         coinAngle = finalAngle;
 
         coinFlight.style.transform = "translateY(0px)";
@@ -373,9 +471,11 @@ async function flipFateCoin() {
         /* Remove completed animation effects */
         animations.forEach(animation => animation.cancel());
 
-        /* Reveal the result */
-        coinResult.textContent = tails ? "Tails" : "Heads";
+/* Reveal and preserve the completed result. */
 
+coinLastResult = tails ? "Tails" : "Heads";
+
+coinResult.textContent = coinLastResult;
         coinFlipping = false;
         coinFlipButton.disabled = false;
 
