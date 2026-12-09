@@ -1,0 +1,227 @@
+
+/* =========================================
+   THE ADVENTURER'S TAVERN
+   Version 2.0
+   Campaign Mode Controller
+   ========================================= */
+
+const TavernMode = (() => {
+
+    const STORAGE_KEY = "tavern-campaign-mode";
+
+    const MODES = {
+        DND: "dnd",
+        SKYRIM: "skyrim"
+    };
+
+    let currentMode = MODES.DND;
+
+    const toggle = document.getElementById("mode-toggle");
+    const icon = document.getElementById("mode-toggle-icon");
+
+    const heading = document.querySelector(".header-text h1");
+    const subtitle = document.querySelector(".header-text p");
+
+
+    /* =====================================
+       Saved Mode Preference
+       ===================================== */
+
+    function loadMode() {
+
+        try {
+
+            const savedMode =
+                localStorage.getItem(STORAGE_KEY);
+
+            return savedMode === MODES.SKYRIM
+                ? MODES.SKYRIM
+                : MODES.DND;
+
+        } catch (error) {
+
+            return MODES.DND;
+
+        }
+
+    }
+
+
+    function saveMode(mode) {
+
+        try {
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                mode
+            );
+
+        } catch (error) {
+
+            // Mode switching remains available
+            // when browser storage is unavailable.
+
+        }
+
+    }
+
+
+    /* =====================================
+       Update Mode Appearance
+       ===================================== */
+
+    function updateInterface() {
+
+        const isSkyrim =
+            currentMode === MODES.SKYRIM;
+
+        document.documentElement.dataset.mode =
+            currentMode;
+
+
+        /* Temporary heading changes for testing. */
+
+        document.title = isSkyrim
+            ? "Skyrim Character Randomizer"
+            : "D&D Character Randomizer";
+
+        heading.textContent = isSkyrim
+            ? "Skyrim Character Randomizer"
+            : "D&D Character Randomizer";
+
+        subtitle.textContent = isSkyrim
+            ? "The Elder Scrolls — Skyrim"
+            : "Dungeons & Dragons — 5th Edition";
+
+
+        /* Display the destination mode. */
+
+        const destination = isSkyrim
+            ? "Dungeons & Dragons"
+            : "Skyrim";
+
+        toggle.title = `Switch to ${destination}`;
+
+        toggle.setAttribute(
+            "aria-label",
+            `Switch to ${destination}`
+        );
+
+
+        /* Temporary icons until final artwork
+           has been prepared. */
+
+        icon.textContent = isSkyrim
+            ? "&"
+            : "S";
+
+    }
+
+
+    /* =====================================
+       Mode Switching
+       ===================================== */
+
+    function setMode(mode) {
+
+        if (!Object.values(MODES).includes(mode)) {
+            return false;
+        }
+
+        const previousMode = currentMode;
+
+        currentMode = mode;
+
+        updateInterface();
+        saveMode(currentMode);
+
+
+        /* Notify future campaign-specific systems
+           when the active mode changes. */
+
+        if (previousMode !== currentMode) {
+
+            document.dispatchEvent(
+                new CustomEvent("tavern:modechange", {
+
+                    detail: {
+                        previousMode: previousMode,
+                        mode: currentMode
+                    }
+
+                })
+            );
+
+        }
+
+        return true;
+
+    }
+
+
+    function toggleMode() {
+
+        return setMode(
+
+            currentMode === MODES.DND
+                ? MODES.SKYRIM
+                : MODES.DND
+
+        );
+
+    }
+
+
+    /* =====================================
+       Public Mode Helpers
+       ===================================== */
+
+    function getMode() {
+
+        return currentMode;
+
+    }
+
+
+    function isSkyrim() {
+
+        return currentMode === MODES.SKYRIM;
+
+    }
+
+
+    function isDND() {
+
+        return currentMode === MODES.DND;
+
+    }
+
+
+    /* =====================================
+       Initialization
+       ===================================== */
+
+    currentMode = loadMode();
+
+    updateInterface();
+
+    toggle.addEventListener(
+        "click",
+        toggleMode
+    );
+
+
+    /* Public API for other website systems. */
+
+    return Object.freeze({
+
+        MODES,
+        getMode,
+        setMode,
+        toggleMode,
+        isSkyrim,
+        isDND
+
+    });
+
+})();
