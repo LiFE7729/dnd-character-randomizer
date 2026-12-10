@@ -81,31 +81,9 @@ const TavernCharacterState = (() => {
 
     function refreshInterface() {
 
-        /* Race and racial bonuses */
+/* Restore race, bonuses and passive traits. */
 
-        display(
-            "race-result",
-            character.race?.name || "—"
-        );
-
-        const bonuses = Object.entries(
-            character.race?.bonuses || {}
-        )
-
-        .map(([ability, value]) => {
-
-            return `${ability} ${
-                value > 0 ? "+" : ""
-            }${value}`;
-
-        })
-
-        .join(" | ");
-
-        display("race-bonuses", bonuses);
-
-
-        /* Class */
+renderRace();        /* Class */
 
         display(
             "class-result",
