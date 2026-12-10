@@ -348,6 +348,9 @@ function rollGuardianStone() {
 renderGuardianStone();
 renderClass();
 updateClassMagic();
+// Remove equipped spells that are no longer known.
+
+validateEquippedSpells();
 
 }
 
@@ -428,6 +431,9 @@ function rollClass() {
 
 renderClass();
 updateClassMagic();
+// Remove equipped spells that are no longer known.
+
+validateEquippedSpells();
 
 }
 
@@ -657,6 +663,7 @@ function rerollKnownSpell(index) {
 
 
     renderKnownSpells();
+    validateEquippedSpells();
 
 }
 
@@ -804,6 +811,7 @@ function rollClassMagic() {
 
 
     updateClassMagic();
+    validateEquippedSpells();
 
 }
 
@@ -1380,27 +1388,211 @@ function rollArmor() {
 
 
 /* ==============================
+   Campaign Equipment Pools
+   ============================== */
+
+// Convert known spells into equippable items.
+
+function getEquippableSpells() {
+
+    if (!isSkyrimCampaign()) {
+        return [];
+    }
+
+    return (character.knownSpells || []).map(spell => ({
+
+        name: spell.name,
+        description: spell.description,
+
+        type: "Spell",
+        dual: true,
+        secondaryRule: "any",
+        magic: "none"
+
+    }));
+
+}
+
+
+// Return the active primary equipment pool.
+
+function getPrimaryEquipmentPool() {
+
+    if (!isSkyrimCampaign()) {
+        return WEAPONS;
+    }
+
+    return [
+
+        ...SKYRIM_WEAPONS,
+        ...getEquippableSpells()
+
+    ];
+
+}
+
+
+// Return the eligible secondary equipment pool.
+
+function getSecondaryEquipmentPool() {
+
+    const primary = character.primaryWeapon;
+
+    if (!primary?.dual) {
+        return [];
+    }
+
+
+    // Preserve original D&D behavior.
+
+    if (!isSkyrimCampaign()) {
+
+        return WEAPONS.filter(
+            weapon => weapon.dual
+        );
+
+    }
+
+
+    const spells = getEquippableSpells();
+
+
+    // Unarmed characters may receive
+    // a shield or a known spell.
+
+    if (primary.secondaryRule === "shield") {
+
+        return [
+
+            SKYRIM_SHIELD,
+            ...spells
+
+        ];
+
+    }
+
+
+    // Standard one-handed equipment pool.
+
+    return [
+
+        ...SKYRIM_SECONDARY_WEAPONS,
+        ...spells
+
+    ];
+
+}
+
+
+/* ==============================
+   Equipped Spell Validation
+   ============================== */
+
+// Remove equipped spells that are no longer known.
+
+function validateEquippedSpells() {
+
+    if (!isSkyrimCampaign()) {
+        return;
+    }
+
+
+    const knownNames = new Set(
+
+        (character.knownSpells || []).map(
+            spell => spell.name
+        )
+
+    );
+
+
+    // An invalid primary spell clears
+    // all dependent equipment results.
+
+    if (
+
+        character.primaryWeapon?.type === "Spell" &&
+
+        !knownNames.has(character.primaryWeapon.name)
+
+    ) {
+
+        character.primaryWeapon = null;
+        character.primaryMagic = null;
+
+        character.dualWield = null;
+        character.secondaryWeapon = null;
+        character.secondaryMagic = null;
+
+    }
+
+
+    // An invalid secondary spell clears
+    // only the secondary equipment.
+
+    else if (
+
+        character.secondaryWeapon?.type === "Spell" &&
+
+        !knownNames.has(character.secondaryWeapon.name)
+
+    ) {
+
+        character.secondaryWeapon = null;
+        character.secondaryMagic = null;
+
+    }
+
+
+    // Refresh the equipment interface.
+
+    display(
+        "weapon-result",
+        character.primaryWeapon?.name || "—"
+    );
+
+    updateDualWield();
+    updateSecondaryWeapon();
+    updateWeaponMagic();
+
+}
+
+
+/* ==============================
    Primary weapon randomizer
    ============================== */
 
+
 function rollWeapon() {
 
-    character.primaryWeapon = randomItem(WEAPONS);
+    const pool = getPrimaryEquipmentPool();
 
-    // Clear all dependent weapon results.
+    if (pool.length === 0) {
+        return;
+    }
+
+
+    character.primaryWeapon = randomItem(pool);
+
+
+    // Clear all dependent equipment results.
+
     character.dualWield = null;
     character.secondaryWeapon = null;
     character.primaryMagic = null;
     character.secondaryMagic = null;
+
 
     display(
         "weapon-result",
         character.primaryWeapon.name
     );
 
+
     updateDualWield();
     updateSecondaryWeapon();
     updateWeaponMagic();
+
 }
 
 
@@ -1408,46 +1600,110 @@ function rollWeapon() {
    Dual-wield randomizer
    ============================== */
 
+
 function updateDualWield() {
 
     const weapon = character.primaryWeapon;
 
+    const skyrim = isSkyrimCampaign();
+
+
     enableButton(
+
         "roll-dual-wield",
+
         Boolean(weapon?.dual)
+
     );
+
+
+    // No primary equipment selected.
 
     if (!weapon) {
 
         display("dual-wield-result", "—");
         display("dual-wield-details", "");
 
-    } else if (!weapon.dual) {
+    }
 
-        display("dual-wield-result", "Not Applicable");
+
+    // Two-handed or ranged equipment.
+
+    else if (!weapon.dual) {
+
+        display(
+            "dual-wield-result",
+            "Not Applicable"
+        );
+
+        display(
+
+            "dual-wield-details",
+
+            skyrim
+                ? "Requires both hands."
+                : "Weapon is not eligible for dual wielding."
+
+        );
+
+    }
+
+
+    // Awaiting the coin flip.
+
+    else if (character.dualWield === null) {
+
+        display(
+            "dual-wield-result",
+            "Ready to Roll"
+        );
 
         display(
             "dual-wield-details",
-            "Weapon is not eligible for dual wielding."
+            "50% chance"
         );
 
-    } else if (character.dualWield === null) {
+    }
 
-        display("dual-wield-result", "Ready to Roll");
-        display("dual-wield-details", "50% chance");
 
-    } else if (character.dualWield) {
+    // Secondary equipment granted.
+
+    else if (character.dualWield) {
 
         display("dual-wield-result", "Yes");
-        display("dual-wield-details", "Two weapons");
 
-    } else {
+        display(
+
+            "dual-wield-details",
+
+            skyrim
+                ? "Secondary hand unlocked"
+                : "Two weapons"
+
+        );
+
+    }
+
+
+    // Secondary equipment not granted.
+
+    else {
 
         display("dual-wield-result", "No");
-        display("dual-wield-details", "Single weapon");
-    }
-}
 
+        display(
+
+            "dual-wield-details",
+
+            skyrim
+                ? "Secondary hand empty"
+                : "Single weapon"
+
+        );
+
+    }
+
+}
 function rollDualWield() {
 
     if (!character.primaryWeapon?.dual) {
@@ -1471,36 +1727,77 @@ function rollDualWield() {
    Secondary weapon randomizer
    ============================== */
 
+
 function updateSecondaryWeapon() {
 
+    const skyrim = isSkyrimCampaign();
+
+
     enableButton(
+
         "roll-secondary-weapon",
-        character.dualWield === true
+
+        character.dualWield === true &&
+        getSecondaryEquipmentPool().length > 0
+
     );
+
 
     if (!character.primaryWeapon) {
 
-        display("secondary-weapon-result", "—");
+        display(
+            "secondary-weapon-result",
+            "—"
+        );
 
-    } else if (
+    }
+
+
+    else if (
+
         !character.primaryWeapon.dual ||
         character.dualWield === false
+
     ) {
-
-        display("secondary-weapon-result", "Not Applicable");
-
-    } else if (character.dualWield === null) {
-
-        display("secondary-weapon-result", "Awaiting Dual Wield");
-
-    } else {
 
         display(
             "secondary-weapon-result",
-            character.secondaryWeapon?.name || "Ready to Roll"
+            "Not Applicable"
         );
+
     }
+
+
+    else if (character.dualWield === null) {
+
+        display(
+
+            "secondary-weapon-result",
+
+            skyrim
+                ? "Awaiting Coin Flip"
+                : "Awaiting Dual Wield"
+
+        );
+
+    }
+
+
+    else {
+
+        display(
+
+            "secondary-weapon-result",
+
+            character.secondaryWeapon?.name ||
+            "Ready to Roll"
+
+        );
+
+    }
+
 }
+
 
 function rollSecondaryWeapon() {
 
@@ -1508,18 +1805,25 @@ function rollSecondaryWeapon() {
         return;
     }
 
-    // Only select weapons eligible for dual wielding.
-    const eligibleWeapons = WEAPONS.filter(
-        weapon => weapon.dual
-    );
 
-    character.secondaryWeapon = randomItem(eligibleWeapons);
+    const pool = getSecondaryEquipmentPool();
 
-    // Clear only the secondary weapon's previous magic.
+    if (pool.length === 0) {
+        return;
+    }
+
+
+    character.secondaryWeapon = randomItem(pool);
+
+
+    // Clear only the secondary enchantment.
+
     character.secondaryMagic = null;
+
 
     updateSecondaryWeapon();
     updateWeaponMagic();
+
 }
 
 
@@ -1540,56 +1844,119 @@ function canWeaponHaveMagic(weapon) {
 }
 
 // Independently determine a weapon's magic.
+
 function generateWeaponMagic(weapon) {
 
     if (!canWeaponHaveMagic(weapon)) {
         return null;
     }
 
-    // Staff: 50% chance of being non-magical.
-    if (weapon.magic === "chance" && !coinFlip()) {
-        return "Non-magical";
+
+    // Skyrim staffs always possess magic.
+
+    if (isSkyrimCampaign()) {
+
+        return randomItem(
+            SKYRIM_STAFF_MAGIC
+        ).name;
+
     }
 
-    // Wand or magical staff.
+
+    // Original D&D staff coin flip.
+
+    if (
+
+        weapon.magic === "chance" &&
+        !coinFlip()
+
+    ) {
+
+        return "Non-magical";
+
+    }
+
+
+    // Original D&D magical weapon pool.
+
     return randomItem(MAGIC);
+
 }
 
 // Display an individual weapon's magic status.
+
 function updateIndividualWeaponMagic(
+
     weapon,
     magic,
     prefix
+
 ) {
 
+    const skyrim = isSkyrimCampaign();
+
+
     display(
+
         `${prefix}-magic-weapon`,
+
         weapon?.name || "—"
+
     );
 
+
     enableButton(
+
         `roll-${prefix}-magic`,
+
         canWeaponHaveMagic(weapon)
+
     );
+
+
+    // No equipment selected.
 
     if (!weapon) {
 
-        display(`${prefix}-magic-result`, "—");
-
-    } else if (!canWeaponHaveMagic(weapon)) {
-
         display(
             `${prefix}-magic-result`,
-            "Non-magical"
+            "—"
         );
 
-    } else {
-
-        display(
-            `${prefix}-magic-result`,
-            magic || "Ready to Roll"
-        );
     }
+
+
+    // Equipment does not require an enchantment.
+
+    else if (!canWeaponHaveMagic(weapon)) {
+
+        display(
+
+            `${prefix}-magic-result`,
+
+            skyrim
+                ? "Not Applicable"
+                : "Non-magical"
+
+        );
+
+    }
+
+
+    // Magical weapon awaiting its enchantment.
+
+    else {
+
+        display(
+
+            `${prefix}-magic-result`,
+
+            magic || "Ready to Roll"
+
+        );
+
+    }
+
 }
 
 // Update both weapon magic sections.
@@ -1742,6 +2109,145 @@ renderArmor();    display("weapon-result", "—");
     }
 }
 
+
+/* ==============================
+   Campaign Equipment Terminology
+   ============================== */
+
+// Update a panel heading using its result element.
+
+function setEquipmentPanelHeading(resultId, title) {
+
+    const result = document.getElementById(resultId);
+
+    if (!result) {
+        return;
+    }
+
+
+    const grid = document.querySelector(
+        ".character-grid"
+    );
+
+    if (!grid) {
+        return;
+    }
+
+
+    const panel = Array.from(grid.children).find(
+        element => element.contains(result)
+    );
+
+    const heading = panel?.querySelector("h2");
+
+    if (heading) {
+
+        heading.textContent = title;
+
+    }
+
+}
+
+
+// Update a button label without replacing its listener.
+
+function setEquipmentButtonLabel(id, label) {
+
+    const button = document.getElementById(id);
+
+    if (button) {
+
+        button.textContent = label;
+
+    }
+
+}
+
+
+// Apply the active campaign's terminology.
+
+function renderEquipmentLabels() {
+
+    const skyrim = isSkyrimCampaign();
+
+
+    setEquipmentPanelHeading(
+
+        "weapon-result",
+
+        skyrim
+            ? "Primary Hand"
+            : "Primary Weapon"
+
+    );
+
+
+    setEquipmentPanelHeading(
+
+        "dual-wield-result",
+
+        skyrim
+            ? "Secondary Equipment"
+            : "Dual Wield"
+
+    );
+
+
+    setEquipmentPanelHeading(
+
+        "secondary-weapon-result",
+
+        skyrim
+            ? "Secondary Hand"
+            : "Secondary Weapon"
+
+    );
+
+
+    setEquipmentPanelHeading(
+
+        "primary-magic-result",
+
+        skyrim
+            ? "Staff Enchantments"
+            : "Weapon Magic"
+
+    );
+
+
+    setEquipmentButtonLabel(
+
+        "roll-weapon",
+
+        skyrim
+            ? "Randomize Primary Hand"
+            : "Randomize Weapon"
+
+    );
+
+
+    setEquipmentButtonLabel(
+
+        "roll-dual-wield",
+
+        skyrim
+            ? "Flip the Septim"
+            : "Randomize Dual Wield"
+
+    );
+
+
+    setEquipmentButtonLabel(
+
+        "roll-secondary-weapon",
+
+        skyrim
+            ? "Randomize Secondary Hand"
+            : "Randomize Secondary Weapon"
+
+    );
+
+}
 
 /* ==============================
    Button event listeners
