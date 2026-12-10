@@ -347,9 +347,6 @@ renderGuardianStone();
 renderClass();
 updateClassMagic();
 
-// Revalidate armor after clearing the class.
-
-validateArmorSelection();
 }
 
 /* ==============================
@@ -429,9 +426,6 @@ function rollClass() {
 renderClass();
 updateClassMagic();
 
-// Ensure existing armor remains eligible.
-
-validateArmorSelection();
 }
 
 
@@ -832,6 +826,7 @@ function rollSupernatural() {
    ============================== */
 
 
+
 // Return the active campaign's eligible armor.
 
 function getActiveArmorPool() {
@@ -843,32 +838,25 @@ function getActiveArmorPool() {
     }
 
 
-    // Skyrim requires both class and faction.
+    // Skyrim requires a faction selection.
 
-    if (!character.class || !character.faction) {
+    if (!character.faction) {
         return [];
     }
 
 
-    const allowedTypes = character.class.armor || [];
-
     const factionName = character.faction.name;
 
 
-    // Filter by class eligibility and faction affiliation.
+    // All armor categories are available to all classes.
+    // Only faction-exclusive armor is restricted.
 
-    return SKYRIM_ARMOR.filter(armor => {
+    return SKYRIM_ARMOR.filter(armor =>
 
-        const classEligible =
-            allowedTypes.includes(armor.type);
+        armor.faction === null ||
+        armor.faction === factionName
 
-        const factionEligible =
-            armor.faction === null ||
-            armor.faction === factionName;
-
-        return classEligible && factionEligible;
-
-    });
+    );
 
 }
 
@@ -936,17 +924,16 @@ function renderArmor() {
     );
 
 
-    if (!character.class || !character.faction) {
+if (!character.faction) {
 
-        display("armor-result", "—");
+    display("armor-result", "—");
 
-        details.textContent =
-            "Randomize your class and faction first.";
+    details.textContent =
+        "Randomize your faction first.";
 
-        return;
+    return;
 
-    }
-
+}
 
     // Display the selected armor.
 
@@ -964,16 +951,14 @@ function renderArmor() {
     // Display available armor categories
     // when no armor has been selected.
 
-    if (!selectedArmor) {
+if (!selectedArmor) {
 
-        details.textContent =
-            "Eligible: " +
-            character.class.armor.join(" | ");
+    details.textContent =
+        "Eligible: Clothing | Light | Heavy";
 
-        return;
+    return;
 
-    }
-
+}
 
     // Display the selected armor category.
 
