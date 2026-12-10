@@ -110,6 +110,7 @@ renderArmor();
         updateDualWield();
         updateSecondaryWeapon();
         updateWeaponMagic();
+	renderEquipmentLabels();
 
 
         /* Ability score interface */
@@ -157,16 +158,17 @@ renderArmor();
         /* A previously unused campaign begins
            with a completely blank character. */
 
-        if (!states[mode]) {
+if (!states[mode]) {
 
-            resetAll();
+    resetAll();
 
-            renderCharacterSummary();
+    renderEquipmentLabels();
 
-            return;
+    renderCharacterSummary();
 
-        }
+    return;
 
+}
 
         /* Copy saved data before restoring it.
            The stored snapshot remains independent. */
@@ -243,6 +245,7 @@ renderGuardianStone();
 renderClass();
 renderFaction();
 renderArmor();
+renderEquipmentLabels();
 
 saveState(
     TavernMode.getMode()
