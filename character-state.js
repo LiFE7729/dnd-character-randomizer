@@ -92,13 +92,9 @@ renderClass();
 
 renderFaction();
 
-        /* Armor */
+/* Restore armor and eligibility information. */
 
-        display(
-            "armor-result",
-            character.armor || "—"
-        );
-
+renderArmor();
 
         /* Primary weapon */
 
@@ -246,11 +242,11 @@ renderFaction();
 renderGuardianStone();
 renderClass();
 renderFaction();
+renderArmor();
 
 saveState(
     TavernMode.getMode()
 );
-
     document.addEventListener(
 
         "tavern:modechange",
