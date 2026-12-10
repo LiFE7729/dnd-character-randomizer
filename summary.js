@@ -257,6 +257,169 @@ function renderSummaryGuardianStone() {
 
 }
 
+
+/* ==============================
+   Summary Faction Information
+   ============================== */
+
+function renderSummaryFaction() {
+
+    const armorResult = document.getElementById(
+        "summary-armor"
+    );
+
+    let row = document.getElementById(
+        "summary-faction-row"
+    );
+
+    let traits = document.getElementById(
+        "summary-supernatural-traits"
+    );
+
+
+    // Create the faction summary row once.
+
+    if (!row) {
+
+        const armorRow = armorResult.parentElement;
+
+        row = document.createElement(
+            armorRow.tagName.toLowerCase()
+        );
+
+        row.id = "summary-faction-row";
+        row.className = armorRow.className;
+
+        row.classList.add("summary-faction");
+
+        row.innerHTML = `
+
+            <span>Faction</span>
+
+            <strong id="summary-faction">
+                Not Rolled
+            </strong>
+
+        `;
+
+        armorRow.before(row);
+
+    }
+
+
+    // Create the supernatural summary container.
+
+    if (!traits) {
+
+        traits = document.createElement("div");
+
+        traits.id = "summary-supernatural-traits";
+
+        traits.className =
+            "summary-racial-traits summary-supernatural-traits";
+
+        row.after(traits);
+
+    }
+
+
+    // Clear previously displayed information.
+
+    traits.replaceChildren();
+
+    row.hidden = !isSkyrimCampaign();
+
+    traits.hidden = true;
+
+    if (row.hidden) {
+        return;
+    }
+
+
+    // Display faction affiliation.
+
+    display(
+        "summary-faction",
+        character.faction?.name || "Not Rolled"
+    );
+
+
+    // Only eligible factions display
+    // supernatural information.
+
+    if (!character.faction?.condition) {
+        return;
+    }
+
+
+    traits.hidden = false;
+
+
+    // Create the supernatural heading.
+
+    const heading = document.createElement("div");
+
+    heading.className = "summary-traits-heading";
+
+    heading.textContent = "Supernatural Status";
+
+    traits.appendChild(heading);
+
+
+    // Display the current supernatural status.
+
+    const status = document.createElement("strong");
+
+    status.className = "summary-supernatural-status";
+
+    status.textContent =
+        character.supernaturalFlip === null
+            ? "Awaiting Coin Flip"
+            : character.supernaturalCondition ||
+              "No Affliction";
+
+    traits.appendChild(status);
+
+
+    // No additional traits without an affliction.
+
+    if (!character.supernaturalCondition) {
+        return;
+    }
+
+
+    const condition = SKYRIM_CONDITIONS[
+        character.supernaturalCondition
+    ];
+
+
+    // Display all acquired supernatural traits.
+
+    condition.traits.forEach(trait => {
+
+        const item = document.createElement("div");
+
+        item.className = "summary-racial-trait";
+
+
+        const name = document.createElement("strong");
+
+        name.textContent = trait.name;
+
+
+        const description = document.createElement("span");
+
+        description.textContent = trait.description;
+
+
+        item.append(name, description);
+
+        traits.appendChild(item);
+
+    });
+
+}
+
 /* ==============================
    Ability score information
    ============================== */
@@ -379,6 +542,8 @@ renderSummaryGuardianStone();
         "summary-magic",
         getSummaryClassMagic()
     );
+
+renderSummaryFaction();
 
     display(
         "summary-armor",
