@@ -50,31 +50,62 @@ function getSummaryDualWield() {
 
 
 // Combine a weapon with its independent magic type.
+
 function formatSummaryWeapon(weapon, magic) {
 
     if (!weapon) {
         return "Not Rolled";
     }
 
-    // Weapons without magical properties.
+
+    // Skyrim equipment formatting.
+
+    if (isSkyrimCampaign()) {
+
+        if (weapon.type === "Spell") {
+
+            return `${weapon.name} (Spell)`;
+
+        }
+
+
+        if (weapon.name === "Magic Staff") {
+
+            return magic ||
+                "Magic Staff (Enchantment Not Rolled)";
+
+        }
+
+
+        return weapon.name;
+
+    }
+
+
+    // Original D&D formatting.
+
     if (weapon.magic === "none") {
         return weapon.name;
     }
 
-    // Magical weapon has not been rolled yet.
+
     if (magic === null) {
+
         return `${weapon.name} (Magic Not Rolled)`;
+
     }
 
-    // Staff determined to be non-magical.
+
     if (magic === "Non-magical") {
+
         return `Non-magical ${weapon.name}`;
+
     }
 
-    // Combine magic type and weapon name.
-    return `${magic} ${weapon.name}`;
-}
 
+    return `${magic} ${weapon.name}`;
+
+}
 
 // Determine the primary weapon's display name.
 function getSummaryPrimaryWeapon() {
@@ -101,8 +132,9 @@ function getSummarySecondaryWeapon() {
     }
 
     if (character.dualWield === null) {
-        return "Awaiting Dual Wield";
-    }
+return isSkyrimCampaign()
+    ? "Awaiting Coin Flip"
+    : "Awaiting Dual Wield";    }
 
     return formatSummaryWeapon(
         character.secondaryWeapon,
@@ -506,6 +538,61 @@ function renderSummaryKnownSpells() {
 
 }
 
+
+/* ==============================
+   Summary Equipment Terminology
+   ============================== */
+
+function renderSummaryEquipmentLabels() {
+
+    const skyrim = isSkyrimCampaign();
+
+    const labels = [
+
+        [
+            "summary-primary-weapon",
+            skyrim ? "Primary Hand" : "Primary Weapon"
+        ],
+
+        [
+            "summary-secondary-weapon",
+            skyrim ? "Secondary Hand" : "Secondary Weapon"
+        ],
+
+        [
+            "summary-dual-wield",
+            skyrim ? "Secondary Equipment" : "Dual Wield"
+        ]
+
+    ];
+
+
+    labels.forEach(([id, label]) => {
+
+        const result = document.getElementById(id);
+
+        const row = result?.parentElement;
+
+        if (!row) {
+            return;
+        }
+
+
+        const labelElement = Array.from(
+            row.children
+        ).find(element => element !== result);
+
+
+        if (labelElement) {
+
+            labelElement.textContent = label;
+
+        }
+
+    });
+
+}
+
 /* ==============================
    Ability score information
    ============================== */
@@ -652,6 +739,8 @@ renderSummaryFaction();
         "summary-secondary-weapon",
         getSummarySecondaryWeapon()
     );
+
+    renderSummaryEquipmentLabels();
 
     renderSummaryAbilities();
 
