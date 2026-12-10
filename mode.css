@@ -568,3 +568,141 @@ html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
     color: #e1bd79;
 
 }
+
+/* =========================================
+   Skyrim Known Spells
+   ========================================= */
+
+.known-spells[hidden],
+.summary-known-spells[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* Known spell container */
+
+.known-spells {
+
+    display: grid;
+    gap: 8px;
+
+    margin: 12px 0;
+    padding-top: 12px;
+
+    border-top: 1px solid
+        rgba(182, 154, 108, 0.30);
+
+}
+
+
+/* Section heading */
+
+.known-spells-heading {
+
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+
+    color: #d9a450;
+
+    text-align: left;
+
+}
+
+
+/* Individual spell card */
+
+.known-spell {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 10px;
+
+    background: rgba(36, 24, 16, 0.35);
+
+    border: 1px solid
+        rgba(182, 154, 108, 0.25);
+
+    border-radius: 4px;
+
+}
+
+
+/* Spell information */
+
+.known-spell-information {
+
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 4px;
+
+    text-align: left;
+
+}
+
+
+.known-spell-name {
+
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+
+    color: #d9a450;
+
+}
+
+
+.known-spell-description {
+
+    font-size: 0.8rem;
+    line-height: 1.4;
+
+    color: #eedcc0;
+
+}
+
+
+/* Individual spell reroll button */
+
+#known-spells .spell-reroll {
+
+    flex: 0 0 36px;
+
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    font-size: 1.4rem;
+    line-height: 1;
+
+    cursor: pointer;
+
+}
+
+
+/* Keyboard accessibility */
+
+#known-spells .spell-reroll:focus-visible {
+
+    outline: 2px solid #e1bd79;
+    outline-offset: 2px;
+
+}
