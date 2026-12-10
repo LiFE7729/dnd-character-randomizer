@@ -2,8 +2,10 @@
    Current character
    ============================== */
 
+
 const character = {
     race: null,
+    guardianStone: null,
     class: null,
     classMagic: null,
     armor: null,
@@ -187,19 +189,237 @@ function rollRace() {
 }
 
 /* ==============================
+   Guardian Stone Randomizer
+   ============================== */
+
+// Determine whether Skyrim mode is active.
+// Safe during initial page loading.
+
+function isSkyrimCampaign() {
+
+    return typeof TavernMode !== "undefined" &&
+        TavernMode.isSkyrim();
+
+}
+
+
+// Create the Guardian Stone panel once.
+
+function createGuardianStonePanel() {
+
+    let panel = document.getElementById(
+        "guardian-stone-panel"
+    );
+
+    if (panel) {
+        return panel;
+    }
+
+
+    // Locate the existing class panel.
+
+    const classResult = document.getElementById(
+        "class-result"
+    );
+
+    const classPanel = Array.from(
+        document.querySelector(".character-grid").children
+    ).find(element => element.contains(classResult));
+
+
+    // Reuse the existing panel's visual styling.
+
+    panel = document.createElement(
+        classPanel.tagName.toLowerCase()
+    );
+
+    panel.id = "guardian-stone-panel";
+
+    panel.className =
+        classPanel.className + " guardian-stone-panel";
+
+    panel.hidden = true;
+
+
+    // Construct the Guardian Stone interface.
+
+    panel.innerHTML = `
+        <h2>Guardian Stone</h2>
+
+        <div class="guardian-stone-result"
+             id="guardian-stone-result">
+            —
+        </div>
+
+        <div class="guardian-stone-details"
+             id="guardian-stone-details">
+        </div>
+
+        <button type="button"
+                id="roll-guardian-stone">
+            Randomize Stone
+        </button>
+    `;
+
+
+    // Insert immediately before the class panel.
+
+    classPanel.before(panel);
+
+
+    // Register the randomization button.
+
+    document.getElementById("roll-guardian-stone")
+        .addEventListener("click", rollGuardianStone);
+
+    return panel;
+
+}
+
+
+// Display the active Guardian Stone.
+
+function renderGuardianStone() {
+
+    const panel = createGuardianStonePanel();
+
+    const isSkyrim = isSkyrimCampaign();
+
+    panel.hidden = !isSkyrim;
+
+
+    // D&D classes remain unrestricted.
+
+    enableButton(
+        "roll-class",
+        !isSkyrim || Boolean(character.guardianStone)
+    );
+
+
+    if (!isSkyrim) {
+        return;
+    }
+
+
+    const stone = character.guardianStone;
+
+    display(
+        "guardian-stone-result",
+        stone?.name || "—"
+    );
+
+    display(
+        "guardian-stone-details",
+        stone?.description || "Randomize a Guardian Stone to unlock its classes."
+    );
+
+}
+
+
+// Randomize one of the three Guardian Stones.
+
+function rollGuardianStone() {
+
+    if (!isSkyrimCampaign()) {
+        return;
+    }
+
+    character.guardianStone = randomItem(
+        SKYRIM_STONES
+    );
+
+
+    // Clear previous dependent selections.
+
+    character.class = null;
+    character.classMagic = null;
+
+
+    // Refresh the Stone and class panels.
+
+    renderGuardianStone();
+    renderClass();
+    updateClassMagic();
+
+}
+
+/* ==============================
    Class randomizer
    ============================== */
 
+
+// Return the active campaign's eligible classes.
+
+function getActiveClassPool() {
+
+    if (!isSkyrimCampaign()) {
+        return CLASSES;
+    }
+
+
+    // A Guardian Stone must be selected first.
+
+    if (!character.guardianStone) {
+        return [];
+    }
+
+
+    // Only return classes belonging to that Stone.
+
+    return SKYRIM_CLASSES.filter(
+        entry =>
+            entry.stone === character.guardianStone.name
+    );
+
+}
+
+
+// Render the current class.
+
+function renderClass() {
+
+    const awaitingStone =
+        isSkyrimCampaign() &&
+        !character.guardianStone;
+
+    display(
+        "class-result",
+
+        awaitingStone
+            ? "Awaiting Guardian Stone"
+            : character.class?.name || "—"
+    );
+
+    enableButton(
+        "roll-class",
+        !awaitingStone
+    );
+
+}
+
+
+// Randomize a class from the eligible pool.
+
 function rollClass() {
 
-    character.class = randomItem(CLASSES);
+    const pool = getActiveClassPool();
+
+    if (pool.length === 0) {
+        return;
+    }
+
+
+    character.class = randomItem(pool);
+
 
     // Clear previous class magic.
+
     character.classMagic = null;
 
-    display("class-result", character.class.name);
 
+    renderClass();
     updateClassMagic();
+
 }
 
 
@@ -538,9 +758,14 @@ function randomizeAll() {
 
     rollRace();
 
+    // Skyrim selects a Guardian Stone before its class.
+
+    if (isSkyrimCampaign()) {
+        rollGuardianStone();
+    }
+
     rollClass();
     rollClassMagic();
-
     rollArmor();
 
     rollWeapon();
@@ -579,7 +804,10 @@ if (typeof TavernMode !== "undefined") {
     display("race-result", "—");
     display("race-bonuses", "");
 
-}    display("class-result", "—");
+}    // Reset Guardian Stone and class information.
+
+renderGuardianStone();
+renderClass();
     display("armor-result", "—");
     display("weapon-result", "—");
 
