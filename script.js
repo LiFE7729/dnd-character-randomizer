@@ -51,6 +51,56 @@ function enableButton(id, enabled) {
     document.getElementById(id).disabled = !enabled;
 }
 
+// Create a reusable expandable information section.
+
+function createExpandableDetails(id, label, content, anchor) {
+
+    let details = document.getElementById(id);
+
+    if (details) {
+        return details;
+    }
+
+    details = document.createElement("details");
+    details.id = id;
+    details.className = "skyrim-disclosure";
+
+    const summary = document.createElement("summary");
+
+    summary.textContent = label;
+
+    details.append(summary, content);
+
+    // Place expandable information below the roll button.
+
+    anchor.after(details);
+
+    return details;
+
+}
+
+
+// Update an expandable section's label and visibility.
+
+function updateExpandableDetails(id, label, visible) {
+
+    const details = document.getElementById(id);
+
+    if (!details) {
+        return;
+    }
+
+    details.querySelector("summary").textContent = label;
+
+    details.hidden = !visible;
+
+    if (!visible) {
+        details.open = false;
+    }
+
+}
+
+
 /* ==============================
    Campaign Race Randomizer
    ============================== */
@@ -123,11 +173,12 @@ function renderRacialTraits() {
         container.id = "race-traits";
         container.className = "racial-traits";
 
-        bonuses.insertAdjacentElement(
-            "afterend",
-            container
-        );
-
+createExpandableDetails(
+    "race-traits-disclosure",
+    "Racial Traits",
+    container,
+    document.getElementById("roll-race")
+);
     }
 
 
@@ -140,6 +191,12 @@ function renderRacialTraits() {
     container.hidden =
         !TavernMode.isSkyrim() ||
         traits.length === 0;
+
+updateExpandableDetails(
+    "race-traits-disclosure",
+    `Racial Traits (${traits.length})`,
+    !container.hidden
+);
 
     if (container.hidden) {
         return;
@@ -482,9 +539,12 @@ function createKnownSpellContainer() {
     container.className = "known-spells";
     container.hidden = true;
 
-    document.getElementById("class-magic-details")
-        .insertAdjacentElement("afterend", container);
-
+createExpandableDetails(
+    "known-spells-disclosure",
+    "Known Spells",
+    container,
+    document.getElementById("roll-class-magic")
+);
     return container;
 
 }
@@ -504,6 +564,12 @@ function renderKnownSpells() {
         !isSkyrimCampaign() ||
         !character.class?.magic ||
         spells.length === 0;
+
+updateExpandableDetails(
+    "known-spells-disclosure",
+    `Known Spells (${spells.length})`,
+    !container.hidden
+);
 
     if (container.hidden) {
         return;
@@ -917,6 +983,16 @@ function createFactionPanel() {
     armorPanel.before(panel);
 
 
+// Place supernatural information inside an expandable section.
+
+createExpandableDetails(
+    "supernatural-disclosure",
+    "Supernatural Status",
+    document.getElementById("supernatural-section"),
+    document.getElementById("roll-faction")
+);
+
+
     // Register the new controls.
 
     document.getElementById("roll-faction")
@@ -1023,6 +1099,21 @@ function renderSupernatural() {
     section.hidden =
         !isSkyrimCampaign() ||
         !eligibleCondition;
+
+
+// Keep the supernatural outcome visible in the toggle.
+
+const supernaturalLabel =
+    character.supernaturalFlip === null
+        ? "Supernatural — Awaiting Flip"
+        : character.supernaturalCondition ||
+          "No Affliction";
+
+updateExpandableDetails(
+    "supernatural-disclosure",
+    supernaturalLabel,
+    !section.hidden
+);
 
 
     // Remove previous supernatural traits.
@@ -2166,21 +2257,160 @@ function setEquipmentButtonLabel(id, label) {
 
 // Apply the active campaign's terminology.
 
+
+// Apply campaign-specific numbering and terminology.
+
 function renderEquipmentLabels() {
 
     const skyrim = isSkyrimCampaign();
 
+    const headings = [
 
-    setEquipmentPanelHeading(
+        ["race-result", "01 — Race", "01 — Race"],
 
-        "weapon-result",
+        ["guardian-stone-result", "02 — Guardian Stone", "Guardian Stone"],
 
-        skyrim
-            ? "Primary Hand"
-            : "Primary Weapon"
+        ["class-result", "03 — Class", "02 — Class"],
 
+        ["class-magic-result", "04 — Class Magic", "03 — Class Magic"],
+
+        ["faction-result", "05 — Faction", "Faction"],
+
+        ["armor-result", "06 — Armor", "04 — Armor"],
+
+        ["weapon-result", "07 — Primary Hand", "05 — Primary Weapon"],
+
+        ["dual-wield-result", "08 — Secondary Equipment", "06 — Dual Wield"],
+
+        ["secondary-weapon-result", "09 — Secondary Hand", "07 — Secondary Weapon"],
+
+        ["primary-magic-result", "10 — Staff Enchantments", "08 — Weapon Magic"]
+
+    ];
+
+
+    // Update all character creation panel headings.
+
+    headings.forEach(([id, skyrimLabel, dndLabel]) => {
+
+        setEquipmentPanelHeading(
+            id,
+            skyrim ? skyrimLabel : dndLabel
+        );
+
+    });
+
+
+    // Update the ability score heading.
+
+    const abilityHeading = document.querySelector(
+        ".ability-section h2"
     );
 
+    if (abilityHeading) {
+
+        abilityHeading.textContent = skyrim
+            ? "11 — Ability Scores"
+            : "09 — Ability Scores";
+
+    }
+
+
+    // Update the character summary heading.
+
+    const summaryHeading = document.querySelector(
+        "#character-summary h2"
+    );
+
+    if (summaryHeading) {
+
+        summaryHeading.textContent = skyrim
+            ? "12 — Character Summary"
+            : "10 — Character Summary";
+
+    }
+
+
+    // Update primary and secondary equipment buttons.
+
+    setEquipmentButtonLabel(
+        "roll-weapon",
+        skyrim ? "Roll Primary Hand" : "Roll Primary Weapon"
+    );
+
+    setEquipmentButtonLabel(
+        "roll-dual-wield",
+        skyrim ? "Flip the Septim" : "Roll Dual Wield"
+    );
+
+    setEquipmentButtonLabel(
+        "roll-secondary-weapon",
+        skyrim ? "Roll Secondary Hand" : "Roll Secondary Weapon"
+    );
+
+
+    // Standardize the Skyrim-specific roll buttons.
+
+    setEquipmentButtonLabel(
+        "roll-guardian-stone",
+        "Roll Stone"
+    );
+
+    setEquipmentButtonLabel(
+        "roll-faction",
+        "Roll Faction"
+    );
+
+
+    // Update the inner enchantment card headings.
+
+    const primaryCardHeading = document
+        .getElementById("primary-magic-result")
+        ?.closest(".weapon-magic-card")
+        ?.querySelector("h3");
+
+    const secondaryCardHeading = document
+        .getElementById("secondary-magic-result")
+        ?.closest(".weapon-magic-card")
+        ?.querySelector("h3");
+
+    if (primaryCardHeading) {
+
+        primaryCardHeading.textContent = skyrim
+            ? "Primary Hand"
+            : "Primary Weapon";
+
+    }
+
+    if (secondaryCardHeading) {
+
+        secondaryCardHeading.textContent = skyrim
+            ? "Secondary Hand"
+            : "Secondary Weapon";
+
+    }
+
+
+    // Update the enchantment buttons.
+
+    setEquipmentButtonLabel(
+        "roll-primary-magic",
+        skyrim ? "Roll Enchantment" : "Roll Magic"
+    );
+
+    setEquipmentButtonLabel(
+        "roll-secondary-magic",
+        skyrim ? "Roll Enchantment" : "Roll Magic"
+    );
+
+    setEquipmentButtonLabel(
+        "roll-weapon-magic",
+        skyrim
+            ? "Roll All Enchantments"
+            : "Roll All Weapon Magic"
+    );
+
+}
 
     setEquipmentPanelHeading(
 
