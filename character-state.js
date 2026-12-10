@@ -83,12 +83,10 @@ const TavernCharacterState = (() => {
 
 /* Restore race, bonuses and passive traits. */
 
-renderRace();        /* Class */
+renderRace();        /* Restore Guardian Stone and class. */
 
-        display(
-            "class-result",
-            character.class?.name || "—"
-        );
+renderGuardianStone();
+renderClass();
 
 
         /* Armor */
@@ -238,6 +236,12 @@ renderRace();        /* Class */
     /* =====================================
        Initialization
        ===================================== */
+
+/* Initialize campaign-specific panels after
+   the mode controller has finished loading. */
+
+renderGuardianStone();
+renderClass();
 
     saveState(
         TavernMode.getMode()
