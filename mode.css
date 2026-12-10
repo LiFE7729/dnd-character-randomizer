@@ -813,18 +813,11 @@ html[data-mode="skyrim"] .category > .details:empty {
 
 /* Reserve matching space in panels without details. */
 
-html[data-mode="skyrim"]
-.category:not(:has(> .details))
-:not(.guardian-stone-panel)
-:not(.faction-panel)
-:not(:has(> .armor-details))
-:not(:has(> .weapon-magic-grid))
-> button {
+html[data-mode="skyrim"] .category:not(:has(> .details)):not(.guardian-stone-panel):not(.faction-panel):not(:has(> .armor-details)):not(:has(> .weapon-magic-grid)) > button {
 
-    margin-top: 60px;
+    margin-top: 64px;
 
 }
-
 
 /* =========================================
    Consistent Randomization Buttons
