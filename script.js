@@ -343,10 +343,13 @@ function rollGuardianStone() {
 
     // Refresh the Stone and class panels.
 
-    renderGuardianStone();
-    renderClass();
-    updateClassMagic();
+renderGuardianStone();
+renderClass();
+updateClassMagic();
 
+// Revalidate armor after clearing the class.
+
+validateArmorSelection();
 }
 
 /* ==============================
@@ -423,9 +426,12 @@ function rollClass() {
     character.classMagic = null;
 
 
-    renderClass();
-    updateClassMagic();
+renderClass();
+updateClassMagic();
 
+// Ensure existing armor remains eligible.
+
+validateArmorSelection();
 }
 
 
@@ -623,6 +629,9 @@ function renderFaction() {
 
 // Randomize an independent faction affiliation.
 
+
+// Randomize an independent faction affiliation.
+
 function rollFaction() {
 
     if (!isSkyrimCampaign()) {
@@ -642,6 +651,11 @@ function rollFaction() {
 
 
     renderFaction();
+
+
+    // Revalidate faction-exclusive armor.
+
+    validateArmorSelection();
 
 }
 
@@ -817,11 +831,231 @@ function rollSupernatural() {
    Armor randomizer
    ============================== */
 
+
+// Return the active campaign's eligible armor.
+
+function getActiveArmorPool() {
+
+    // D&D retains its original unrestricted pool.
+
+    if (!isSkyrimCampaign()) {
+        return ARMOR;
+    }
+
+
+    // Skyrim requires both class and faction.
+
+    if (!character.class || !character.faction) {
+        return [];
+    }
+
+
+    const allowedTypes = character.class.armor || [];
+
+    const factionName = character.faction.name;
+
+
+    // Filter by class eligibility and faction affiliation.
+
+    return SKYRIM_ARMOR.filter(armor => {
+
+        const classEligible =
+            allowedTypes.includes(armor.type);
+
+        const factionEligible =
+            armor.faction === null ||
+            armor.faction === factionName;
+
+        return classEligible && factionEligible;
+
+    });
+
+}
+
+
+// Create the armor details container once.
+
+function createArmorDetails() {
+
+    let details = document.getElementById(
+        "armor-details"
+    );
+
+    if (!details) {
+
+        details = document.createElement("div");
+
+        details.id = "armor-details";
+        details.className = "armor-details";
+        details.hidden = true;
+
+        document.getElementById("armor-result")
+            .insertAdjacentElement("afterend", details);
+
+    }
+
+    return details;
+
+}
+
+
+// Render the current armor selection.
+
+function renderArmor() {
+
+    const details = createArmorDetails();
+
+    details.replaceChildren();
+
+    details.hidden = !isSkyrimCampaign();
+
+
+    // Preserve the original D&D behavior.
+
+    if (!isSkyrimCampaign()) {
+
+        display(
+            "armor-result",
+            character.armor || "—"
+        );
+
+        enableButton("roll-armor", true);
+
+        return;
+
+    }
+
+
+    // Require a class and faction before rolling.
+
+    const pool = getActiveArmorPool();
+
+    enableButton(
+        "roll-armor",
+        pool.length > 0
+    );
+
+
+    if (!character.class || !character.faction) {
+
+        display("armor-result", "—");
+
+        details.textContent =
+            "Randomize your class and faction first.";
+
+        return;
+
+    }
+
+
+    // Display the selected armor.
+
+    display(
+        "armor-result",
+        character.armor || "—"
+    );
+
+
+    const selectedArmor = pool.find(
+        armor => armor.name === character.armor
+    );
+
+
+    // Display available armor categories
+    // when no armor has been selected.
+
+    if (!selectedArmor) {
+
+        details.textContent =
+            "Eligible: " +
+            character.class.armor.join(" | ");
+
+        return;
+
+    }
+
+
+    // Display the selected armor category.
+
+    const category = document.createElement("span");
+
+    category.className = "armor-category";
+
+    category.textContent =
+        selectedArmor.type === "Clothing"
+            ? "Clothing"
+            : `${selectedArmor.type} Armor`;
+
+    details.appendChild(category);
+
+
+    // Identify faction-exclusive equipment.
+
+    if (selectedArmor.faction) {
+
+        const faction = document.createElement("span");
+
+        faction.className = "armor-faction-exclusive";
+
+        faction.textContent =
+            `Faction Exclusive — ${selectedArmor.faction}`;
+
+        details.appendChild(faction);
+
+    }
+
+}
+
+
+// Validate armor after class or faction changes.
+
+function validateArmorSelection() {
+
+    if (isSkyrimCampaign() && character.armor) {
+
+        const eligible = getActiveArmorPool().some(
+            armor => armor.name === character.armor
+        );
+
+
+        // Clear armor only when it is no longer eligible.
+
+        if (!eligible) {
+
+            character.armor = null;
+
+        }
+
+    }
+
+    renderArmor();
+
+}
+
+
+// Randomize armor from the eligible pool.
+
 function rollArmor() {
 
-    character.armor = randomItem(ARMOR);
+    const pool = getActiveArmorPool();
 
-    display("armor-result", character.armor);
+    if (pool.length === 0) {
+        return;
+    }
+
+    const selected = randomItem(pool);
+
+
+    // Store the armor name in both campaigns
+    // to preserve summary compatibility.
+
+    character.armor = isSkyrimCampaign()
+        ? selected.name
+        : selected;
+
+
+    renderArmor();
+
 }
 
 
@@ -1172,8 +1406,9 @@ renderClass();
 
 renderFaction();
 
-    display("armor-result", "—");
-    display("weapon-result", "—");
+// Reset armor and its eligibility information.
+
+renderArmor();    display("weapon-result", "—");
 
     // Reset dependent character sections.
     updateClassMagic();
