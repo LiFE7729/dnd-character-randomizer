@@ -200,6 +200,64 @@ function renderSummaryRacialTraits() {
 
 
 /* ==============================
+   Summary Guardian Stone
+   ============================== */
+
+function renderSummaryGuardianStone() {
+
+    const classResult = document.getElementById(
+        "summary-class"
+    );
+
+    let row = document.getElementById(
+        "summary-guardian-stone-row"
+    );
+
+
+    // Create the summary row only once.
+
+    if (!row) {
+
+        const classRow = classResult.parentElement;
+
+        row = document.createElement(
+            classRow.tagName.toLowerCase()
+        );
+
+        row.id = "summary-guardian-stone-row";
+        row.className = classRow.className;
+
+        row.classList.add("summary-guardian-stone");
+
+
+        row.innerHTML = `
+            <span>Guardian Stone</span>
+
+            <strong id="summary-guardian-stone">
+                Not Rolled
+            </strong>
+        `;
+
+
+        // Position immediately before the class.
+
+        classRow.before(row);
+
+    }
+
+
+    // Guardian Stones are exclusive to Skyrim.
+
+    row.hidden = !isSkyrimCampaign();
+
+    display(
+        "summary-guardian-stone",
+        character.guardianStone?.name || "Not Rolled"
+    );
+
+}
+
+/* ==============================
    Ability score information
    ============================== */
 
@@ -310,6 +368,7 @@ display(
     );
 
 renderSummaryRacialTraits();
+renderSummaryGuardianStone();
 
     display(
         "summary-class",
