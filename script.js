@@ -1,47 +1,148 @@
 
 /* ==============================
-   Current character
+   Campaign Race Randomizer
    ============================== */
 
-const character = {
-    race: null,
-    class: null,
-    classMagic: null,
-    armor: null,
+// Return the active campaign's race pool.
+function getActiveRacePool() {
 
-    primaryWeapon: null,
-    dualWield: null,
-    secondaryWeapon: null,
+    return TavernMode.isSkyrim()
+        ? SKYRIM_RACES
+        : RACES;
 
-    primaryMagic: null,
-    secondaryMagic: null
-};
-
-
-/* ==============================
-   Utility functions
-   ============================== */
-
-// Select a random entry from an array.
-function randomItem(array) {
-    return array[Math.floor(Math.random() * array.length)];
 }
 
-// Simulate a 50/50 coin flip.
-function coinFlip() {
-    return Math.random() < 0.5;
+
+// Render the current race and its bonuses.
+function renderRace() {
+
+    const race = character.race;
+
+    display(
+        "race-result",
+        race?.name || "—"
+    );
+
+
+    // Display racial ability score bonuses.
+
+    const bonuses = Object.entries(
+        race?.bonuses || {}
+    )
+
+    .map(([ability, value]) => {
+
+        return `${ability} ${
+            value > 0 ? "+" : ""
+        }${value}`;
+
+    })
+
+    .join(" | ");
+
+    display("race-bonuses", bonuses);
+
+
+    // Render campaign-specific passive traits.
+
+    renderRacialTraits();
+
 }
 
-// Update an element's displayed text.
-function display(id, value) {
-    document.getElementById(id).textContent = value;
+
+// Display Skyrim's passive racial traits.
+function renderRacialTraits() {
+
+    const bonuses = document.getElementById(
+        "race-bonuses"
+    );
+
+    let container = document.getElementById(
+        "race-traits"
+    );
+
+
+    // Create the trait container only once.
+
+    if (!container) {
+
+        container = document.createElement("div");
+
+        container.id = "race-traits";
+        container.className = "racial-traits";
+
+        bonuses.insertAdjacentElement(
+            "afterend",
+            container
+        );
+
+    }
+
+
+    // Clear previously displayed traits.
+
+    container.replaceChildren();
+
+    const traits = character.race?.traits || [];
+
+    container.hidden =
+        !TavernMode.isSkyrim() ||
+        traits.length === 0;
+
+    if (container.hidden) {
+        return;
+    }
+
+
+    // Display each passive racial trait.
+
+    traits.forEach(trait => {
+
+        const item = document.createElement("div");
+
+        item.className = "racial-trait";
+
+
+        const name = document.createElement("span");
+
+        name.className = "racial-trait-name";
+        name.textContent = trait.name;
+
+
+        const description = document.createElement("span");
+
+        description.className = "racial-trait-description";
+        description.textContent = trait.description;
+
+
+        item.append(name, description);
+
+        container.appendChild(item);
+
+    });
+
 }
 
-// Enable or disable a button.
-function enableButton(id, enabled) {
-    document.getElementById(id).disabled = !enabled;
-}
 
+// Randomize a race from the active campaign.
+function rollRace() {
+
+    character.race = randomItem(
+        getActiveRacePool()
+    );
+
+    renderRace();
+
+
+    // Recalculate assigned ability scores.
+
+    if (typeof renderAbilityScores === "function") {
+
+        renderAbilityScores();
+
+    }
+
+}
 
 /* ==============================
    Race randomizer
@@ -452,9 +553,18 @@ function resetAll() {
         character[key] = null;
     });
 
+// Reset race information and passive traits.
+
+if (typeof TavernMode !== "undefined") {
+
+    renderRace();
+
+} else {
+
     display("race-result", "—");
     display("race-bonuses", "");
-    display("class-result", "—");
+
+}    display("class-result", "—");
     display("armor-result", "—");
     display("weapon-result", "—");
 
