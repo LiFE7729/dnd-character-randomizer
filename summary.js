@@ -112,6 +112,94 @@ function getSummarySecondaryWeapon() {
 
 
 /* ==============================
+   Summary Racial Traits
+   ============================== */
+
+function renderSummaryRacialTraits() {
+
+    const raceResult = document.getElementById(
+        "summary-race"
+    );
+
+    let container = document.getElementById(
+        "summary-racial-traits"
+    );
+
+
+    // Create the summary trait container once.
+
+    if (!container) {
+
+        container = document.createElement("div");
+
+        container.id = "summary-racial-traits";
+        container.className = "summary-racial-traits";
+
+        raceResult.parentElement.insertAdjacentElement(
+            "afterend",
+            container
+        );
+
+    }
+
+
+    // Remove previous racial traits.
+
+    container.replaceChildren();
+
+    const traits = character.race?.traits || [];
+
+    const isSkyrim =
+        typeof TavernMode !== "undefined" &&
+        TavernMode.isSkyrim();
+
+    container.hidden =
+        !isSkyrim || traits.length === 0;
+
+    if (container.hidden) {
+        return;
+    }
+
+
+    // Add a section heading.
+
+    const heading = document.createElement("div");
+
+    heading.className = "summary-traits-heading";
+    heading.textContent = "Racial Traits";
+
+    container.appendChild(heading);
+
+
+    // Display each racial trait.
+
+    traits.forEach(trait => {
+
+        const item = document.createElement("div");
+
+        item.className = "summary-racial-trait";
+
+
+        const name = document.createElement("strong");
+
+        name.textContent = trait.name;
+
+
+        const description = document.createElement("span");
+
+        description.textContent = trait.description;
+
+
+        item.append(name, description);
+
+        container.appendChild(item);
+
+    });
+
+}
+
+
+/* ==============================
    Ability score information
    ============================== */
 
@@ -220,6 +308,8 @@ display(
         "summary-race",
         character.race?.name || "Not Rolled"
     );
+
+renderSummaryRacialTraits();
 
     display(
         "summary-class",
