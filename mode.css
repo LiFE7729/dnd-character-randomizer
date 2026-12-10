@@ -510,3 +510,61 @@ html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
 
 }
 
+
+/* =========================================
+   Skyrim Armor Details
+   ========================================= */
+
+.armor-details {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    margin: 8px 0 12px;
+
+    font-size: 0.85rem;
+    line-height: 1.45;
+
+    text-align: center;
+
+    color: #c6a57c;
+
+}
+
+
+/* Hide additional armor information in D&D. */
+
+.armor-details[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* Armor category label */
+
+.armor-category {
+
+    font-family: Georgia, serif;
+    font-size: 0.9rem;
+    font-weight: bold;
+
+    color: #d9a450;
+
+}
+
+
+/* Faction-exclusive equipment indicator */
+
+.armor-faction-exclusive {
+
+    display: block;
+
+    font-size: 0.8rem;
+    font-style: italic;
+
+    color: #e1bd79;
+
+}
