@@ -157,3 +157,123 @@ html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
     }
 
 }
+
+/* =========================================
+   Skyrim Passive Racial Traits
+   ========================================= */
+
+
+/* Character creation racial traits */
+
+.racial-traits {
+
+    display: grid;
+    gap: 8px;
+
+    margin-top: 12px;
+    padding-top: 12px;
+
+    border-top: 1px solid
+        rgba(182, 154, 108, 0.30);
+
+}
+
+
+.racial-trait {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    text-align: left;
+
+}
+
+
+.racial-trait-name {
+
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+
+    color: #d9a450;
+
+}
+
+
+.racial-trait-description {
+
+    font-size: 0.85rem;
+    line-height: 1.45;
+
+    color: #eedcc0;
+
+}
+
+
+/* =========================================
+   Character Summary Racial Traits
+   ========================================= */
+
+.summary-racial-traits {
+
+    display: grid;
+    gap: 8px;
+
+    grid-column: 1 / -1;
+
+    padding: 10px 0;
+    margin: 4px 0;
+
+    border-top: 1px solid
+        rgba(121, 86, 58, 0.25);
+
+    border-bottom: 1px solid
+        rgba(121, 86, 58, 0.25);
+
+    color: #38271b;
+
+}
+
+
+.summary-traits-heading {
+
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+
+    color: #795124;
+
+}
+
+
+.summary-racial-trait {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+}
+
+
+.summary-racial-trait strong {
+
+    color: #50321e;
+
+}
+
+
+/* Ensure hidden sections occupy no space. */
+
+.racial-traits[hidden],
+.summary-racial-traits[hidden] {
+
+    display: none;
+
+}
+
