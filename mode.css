@@ -330,3 +330,183 @@ html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
 
 }
 
+/* =========================================
+   Skyrim Faction Panel
+   ========================================= */
+
+.faction-panel[hidden],
+.supernatural-section[hidden],
+.summary-faction[hidden],
+.summary-supernatural-traits[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* Faction result */
+
+.faction-result {
+
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+
+    text-align: center;
+
+    color: #eedcc0;
+
+    margin: 12px 0 6px;
+
+}
+
+
+/* Faction description */
+
+.faction-details {
+
+    font-size: 0.85rem;
+    line-height: 1.45;
+
+    text-align: center;
+
+    color: #c6a57c;
+
+    margin-bottom: 12px;
+
+}
+
+
+#roll-faction,
+#roll-supernatural {
+
+    width: 100%;
+
+}
+
+
+/* =========================================
+   Supernatural Condition Panel
+   ========================================= */
+
+.supernatural-section {
+
+    display: grid;
+    gap: 10px;
+
+    margin-top: 16px;
+    padding-top: 16px;
+
+    border-top: 1px solid
+        rgba(182, 154, 108, 0.30);
+
+}
+
+
+#supernatural-title {
+
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+
+    text-align: center;
+
+    color: #d9a450;
+
+    margin: 0;
+
+}
+
+
+/* Temporary coin representation */
+
+.supernatural-coin {
+
+    display: grid;
+    place-items: center;
+
+    width: 64px;
+    height: 64px;
+
+    box-sizing: border-box;
+
+    margin: 4px auto;
+
+    border: 3px solid #d9a450;
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at 30% 25%,
+        #e1bd79,
+        #b88642 55%,
+        #795124
+    );
+
+    box-shadow:
+        inset 0 0 0 3px #91613a,
+        0 4px 8px rgba(0, 0, 0, 0.35);
+
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: bold;
+
+    color: #50321e;
+
+}
+
+
+/* Coin outcome */
+
+.supernatural-coin-result {
+
+    font-size: 0.85rem;
+
+    text-align: center;
+
+    color: #c6a57c;
+
+}
+
+
+/* Supernatural status */
+
+.supernatural-result {
+
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: bold;
+
+    text-align: center;
+
+    color: #eedcc0;
+
+}
+
+
+/* Acquired supernatural traits */
+
+.supernatural-traits {
+
+    display: grid;
+    gap: 10px;
+
+}
+
+
+.supernatural-traits:empty {
+
+    display: none;
+
+}
+
+
+/* Character summary status */
+
+.summary-supernatural-status {
+
+    font-family: Georgia, serif;
+    font-size: 1rem;
+
+    color: #795124;
+
+}
+
