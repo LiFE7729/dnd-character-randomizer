@@ -518,6 +518,61 @@ function getEligibleMagicSchools() {
 
 
 /* ==============================
+   Universal Skyrim Spells
+   ============================== */
+
+// Spells available to every Skyrim character.
+
+function getUniversalSpells() {
+
+    if (!isSkyrimCampaign()) {
+        return [];
+    }
+
+    return [
+
+        SKYRIM_MAGIC.Destruction.find(
+            spell => spell.name === "Flames"
+        ),
+
+        SKYRIM_MAGIC.Restoration.find(
+            spell => spell.name === "Healing"
+        )
+
+    ].filter(Boolean);
+
+}
+
+
+// Combine universal and randomized class spells.
+
+function getAllKnownSpells() {
+
+    if (!isSkyrimCampaign()) {
+        return [];
+    }
+
+    const spells = [
+
+        ...getUniversalSpells(),
+        ...(character.knownSpells || [])
+
+    ];
+
+
+    // Prevent duplicate spells.
+
+    return spells.filter((spell, index) =>
+
+        spells.findIndex(
+            entry => entry.name === spell.name
+        ) === index
+
+    );
+
+}
+
+/* ==============================
    Known Spell Interface
    ============================== */
 
@@ -552,28 +607,174 @@ createExpandableDetails(
 
 // Display the character's known starting spells.
 
+
+// Display universal and randomized class spells.
+
 function renderKnownSpells() {
 
     const container = createKnownSpellContainer();
 
     container.replaceChildren();
 
-    const spells = character.knownSpells || [];
+    const universal = getUniversalSpells();
+
+    const classSpells = character.knownSpells || [];
+
+    const allSpells = getAllKnownSpells();
+
+
+    // Universal spells become available
+    // once a Skyrim class has been selected.
 
     container.hidden =
         !isSkyrimCampaign() ||
-        !character.class?.magic ||
-        spells.length === 0;
+        !character.class ||
+        allSpells.length === 0;
 
-updateExpandableDetails(
-    "known-spells-disclosure",
-    `Known Spells (${spells.length})`,
-    !container.hidden
-);
+
+    updateExpandableDetails(
+
+        "known-spells-disclosure",
+
+        `Known Spells (${allSpells.length})`,
+
+        !container.hidden
+
+    );
+
 
     if (container.hidden) {
         return;
     }
+
+
+    // Construct a spell card.
+
+    function createSpellCard(spell, index, fixed) {
+
+        const card = document.createElement("div");
+
+        card.className = "known-spell";
+
+
+        const information = document.createElement("div");
+
+        information.className = "known-spell-information";
+
+
+        const name = document.createElement("span");
+
+        name.className = "known-spell-name";
+        name.textContent = spell.name;
+
+
+        const description = document.createElement("span");
+
+        description.className = "known-spell-description";
+        description.textContent = spell.description;
+
+
+        information.append(name, description);
+
+        card.appendChild(information);
+
+
+        // Universal spells cannot be rerolled.
+
+        if (fixed) {
+
+            card.classList.add("universal-spell");
+
+            const indicator = document.createElement("span");
+
+            indicator.className = "universal-spell-indicator";
+
+            indicator.textContent = "Fixed";
+
+            indicator.title = "Universal starting spell";
+
+            card.appendChild(indicator);
+
+        }
+
+
+        // Class spells retain individual reroll buttons.
+
+        else {
+
+            const reroll = document.createElement("button");
+
+            reroll.type = "button";
+            reroll.className = "spell-reroll";
+            reroll.textContent = "↻";
+
+            reroll.title = `Reroll ${spell.name}`;
+
+            reroll.setAttribute(
+                "aria-label",
+                `Reroll ${spell.name}`
+            );
+
+            reroll.addEventListener("click", () => {
+
+                rerollKnownSpell(index);
+
+            });
+
+            card.appendChild(reroll);
+
+        }
+
+        return card;
+
+    }
+
+
+    // Universal spell heading.
+
+    const universalHeading = document.createElement("div");
+
+    universalHeading.className = "spell-group-heading";
+
+    universalHeading.textContent = "Universal Spells";
+
+    container.appendChild(universalHeading);
+
+
+    universal.forEach(spell => {
+
+        container.appendChild(
+            createSpellCard(spell, null, true)
+        );
+
+    });
+
+
+    // Display additional class spells when applicable.
+
+    if (classSpells.length > 0) {
+
+        const classHeading = document.createElement("div");
+
+        classHeading.className = "spell-group-heading";
+
+        classHeading.textContent =
+            `Class Spells (${classSpells.length})`;
+
+        container.appendChild(classHeading);
+
+
+        classSpells.forEach((spell, index) => {
+
+            container.appendChild(
+                createSpellCard(spell, index, false)
+            );
+
+        });
+
+    }
+
+}
 
 
     // Display the known spell heading.
@@ -656,10 +857,19 @@ updateExpandableDetails(
 
 function generateStartingSpells(school, count) {
 
-    const available = [
-        ...(SKYRIM_MAGIC[school] || [])
-    ];
+// Exclude spells already granted universally.
 
+const universalNames = getUniversalSpells().map(
+    spell => spell.name
+);
+
+const available = (
+    SKYRIM_MAGIC[school] || []
+).filter(spell =>
+
+    !universalNames.includes(spell.name)
+
+);
     const selected = [];
 
 
@@ -704,9 +914,9 @@ function rerollKnownSpell(index) {
     // Exclude every currently known spell,
     // including the spell being replaced.
 
-    const knownNames = character.knownSpells.map(
-        spell => spell.name
-    );
+const knownNames = getAllKnownSpells().map(
+    spell => spell.name
+);
 
     const available = (
         SKYRIM_MAGIC[character.classMagic] || []
@@ -765,21 +975,32 @@ function updateClassMagic() {
     }
 
 
-    // Non-spellcasting class.
 
-    else if (!eligible) {
+// Classes without specialized magic.
 
-        display(
-            "class-magic-result",
-            "Not Applicable"
-        );
+else if (!eligible) {
 
-        display(
-            "class-magic-details",
-            "Non-spellcasting class"
-        );
+    display(
 
-    }
+        "class-magic-result",
+
+        skyrim
+            ? "Basic Magic"
+            : "Not Applicable"
+
+    );
+
+    display(
+
+        "class-magic-details",
+
+        skyrim
+            ? "2 universal starting spells"
+            : "Non-spellcasting class"
+
+    );
+
+}
 
 
     // Skyrim school of magic.
@@ -798,8 +1019,7 @@ function updateClassMagic() {
 
             display(
                 "class-magic-details",
-                `${count} starting spells`
-            );
+`${count} class spells + 2 universal`            );
 
         } else {
 
@@ -1484,13 +1704,16 @@ function rollArmor() {
 
 // Convert known spells into equippable items.
 
+
+// Convert all known spells into equippable items.
+
 function getEquippableSpells() {
 
-    if (!isSkyrimCampaign()) {
+    if (!isSkyrimCampaign() || !character.class) {
         return [];
     }
 
-    return (character.knownSpells || []).map(spell => ({
+    return getAllKnownSpells().map(spell => ({
 
         name: spell.name,
         description: spell.description,
@@ -1588,14 +1811,13 @@ function validateEquippedSpells() {
     }
 
 
-    const knownNames = new Set(
+const knownNames = new Set(
 
-        (character.knownSpells || []).map(
-            spell => spell.name
-        )
+    getAllKnownSpells().map(
+        spell => spell.name
+    )
 
-    );
-
+);
 
     // An invalid primary spell clears
     // all dependent equipment results.
@@ -1890,6 +2112,7 @@ function updateSecondaryWeapon() {
 }
 
 
+
 function rollSecondaryWeapon() {
 
     if (character.dualWield !== true) {
@@ -1904,7 +2127,44 @@ function rollSecondaryWeapon() {
     }
 
 
-    character.secondaryWeapon = randomItem(pool);
+    // Skyrim's special unarmed equipment rule.
+
+    if (
+
+        isSkyrimCampaign() &&
+
+        character.primaryWeapon?.secondaryRule === "shield"
+
+    ) {
+
+        const spells = getEquippableSpells();
+
+
+        // Equal chance of receiving a shield
+        // or a randomly selected known spell.
+
+        if (spells.length > 0 && coinFlip()) {
+
+            character.secondaryWeapon =
+                randomItem(spells);
+
+        } else {
+
+            character.secondaryWeapon =
+                SKYRIM_SHIELD;
+
+        }
+
+    }
+
+
+    // Standard equipment randomization.
+
+    else {
+
+        character.secondaryWeapon = randomItem(pool);
+
+    }
 
 
     // Clear only the secondary enchantment.
