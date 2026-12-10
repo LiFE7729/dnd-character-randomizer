@@ -706,3 +706,321 @@ html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
     outline-offset: 2px;
 
 }
+
+/* =========================================
+   Version 2.0.6
+   Skyrim Interface Refinements
+   ========================================= */
+
+
+/* =========================================
+   Compact Character Panels
+   ========================================= */
+
+/* Prevent neighboring panels from stretching. */
+
+html[data-mode="skyrim"] .character-grid {
+
+    align-items: start;
+
+}
+
+
+/* Establish consistent panel alignment. */
+
+html[data-mode="skyrim"] .character-grid > .category {
+
+    align-self: start;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 280px;
+
+    justify-content: flex-start;
+
+    padding: 24px 16px;
+
+}
+
+
+/* Reserve consistent heading space. */
+
+html[data-mode="skyrim"] .category > h2 {
+
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    min-height: 40px;
+
+    margin: 0 0 12px;
+
+}
+
+
+/* Reserve room for short and long result names. */
+
+html[data-mode="skyrim"] .category > .result,
+html[data-mode="skyrim"] .guardian-stone-result,
+html[data-mode="skyrim"] .faction-result {
+
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 64px;
+
+    margin: 0 0 8px;
+
+    font-size: clamp(1.25rem, 2vw, 1.8rem);
+    line-height: 1.2;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+}
+
+
+/* Reserve space for changing descriptions. */
+
+html[data-mode="skyrim"] .category > .details,
+html[data-mode="skyrim"] .guardian-stone-details,
+html[data-mode="skyrim"] .faction-details,
+html[data-mode="skyrim"] .armor-details {
+
+    width: 100%;
+    min-height: 44px;
+
+    margin: 0 0 8px;
+
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* Prevent empty descriptions from collapsing. */
+
+html[data-mode="skyrim"] .category > .details:empty {
+
+    display: block;
+
+}
+
+
+/* Reserve matching space in panels without details. */
+
+html[data-mode="skyrim"]
+.category:not(:has(> .details))
+:not(.guardian-stone-panel)
+:not(.faction-panel)
+:not(:has(> .armor-details))
+:not(:has(> .weapon-magic-grid))
+> button {
+
+    margin-top: 60px;
+
+}
+
+
+/* =========================================
+   Consistent Randomization Buttons
+   ========================================= */
+
+html[data-mode="skyrim"] .category > button,
+html[data-mode="skyrim"] #roll-supernatural {
+
+    width: 220px;
+    max-width: 100%;
+
+    min-width: 0;
+    min-height: 44px;
+
+    margin-bottom: 0;
+
+    white-space: normal;
+
+}
+
+
+/* =========================================
+   Expandable Information
+   ========================================= */
+
+.skyrim-disclosure {
+
+    width: 100%;
+    min-width: 0;
+
+    margin-top: 14px;
+
+    border-top: 1px solid
+        rgba(182, 154, 108, 0.30);
+
+    text-align: left;
+
+}
+
+
+.skyrim-disclosure[hidden] {
+
+    display: none !important;
+
+}
+
+
+.skyrim-disclosure > summary {
+
+    padding: 10px 4px;
+
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+
+    color: var(--brass);
+
+    cursor: pointer;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.skyrim-disclosure > summary:hover {
+
+    color: var(--accent-hover);
+
+}
+
+
+.skyrim-disclosure > summary:focus-visible {
+
+    outline: 1px solid var(--brass);
+    outline-offset: 3px;
+
+}
+
+
+/* Avoid duplicate separators inside disclosures. */
+
+.skyrim-disclosure > .racial-traits,
+.skyrim-disclosure > .known-spells,
+.skyrim-disclosure > .supernatural-section {
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 4px 0 0;
+    padding: 8px 4px;
+
+    border-top: none;
+
+}
+
+
+/* The disclosure already identifies known spells. */
+
+.skyrim-disclosure .known-spells-heading {
+
+    display: none;
+
+}
+
+
+/* Center the supernatural coin controls. */
+
+.skyrim-disclosure #roll-supernatural {
+
+    justify-self: center;
+
+}
+
+
+/* Keep the new sections exclusive to Skyrim. */
+
+html:not([data-mode="skyrim"]) .skyrim-disclosure {
+
+    display: none !important;
+
+}
+
+
+/* =========================================
+   Staff Enchantment Text Wrapping
+   ========================================= */
+
+html[data-mode="skyrim"] .weapon-magic-card {
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 20px 12px;
+
+}
+
+
+html[data-mode="skyrim"] .weapon-magic-card .result {
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    min-height: 64px;
+
+    display: grid;
+    place-items: center;
+
+    font-size: clamp(1rem, 1.5vw, 1.3rem);
+    line-height: 1.25;
+
+    text-align: center;
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+
+}
+
+
+html[data-mode="skyrim"] .weapon-magic-card button {
+
+    width: 100%;
+    max-width: 180px;
+
+    min-width: 0;
+
+    white-space: normal;
+
+}
+
+
+/* =========================================
+   Responsive Adjustments
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    html[data-mode="skyrim"] .character-grid > .category {
+
+        min-height: 260px;
+
+        padding: 20px 14px;
+
+    }
+
+    html[data-mode="skyrim"] .weapon-magic-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    html[data-mode="skyrim"] .weapon-magic-card .result {
+
+        font-size: 1.2rem;
+
+    }
+
+}
+
