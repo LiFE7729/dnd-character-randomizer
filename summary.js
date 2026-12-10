@@ -420,6 +420,92 @@ function renderSummaryFaction() {
 
 }
 
+
+/* ==============================
+   Summary Known Spells
+   ============================== */
+
+function renderSummaryKnownSpells() {
+
+    let container = document.getElementById(
+        "summary-known-spells"
+    );
+
+
+    // Create the summary container only once.
+
+    if (!container) {
+
+        const magicResult = document.getElementById(
+            "summary-magic"
+        );
+
+        container = document.createElement("div");
+
+        container.id = "summary-known-spells";
+
+        container.className =
+            "summary-racial-traits summary-known-spells";
+
+        magicResult.parentElement.after(container);
+
+    }
+
+
+    // Remove previous spell information.
+
+    container.replaceChildren();
+
+    const spells = character.knownSpells || [];
+
+    container.hidden =
+        !isSkyrimCampaign() ||
+        !character.class?.magic ||
+        spells.length === 0;
+
+    if (container.hidden) {
+        return;
+    }
+
+
+    // Create the section heading.
+
+    const heading = document.createElement("div");
+
+    heading.className = "summary-traits-heading";
+
+    heading.textContent = "Known Spells";
+
+    container.appendChild(heading);
+
+
+    // Display each known spell.
+
+    spells.forEach(spell => {
+
+        const item = document.createElement("div");
+
+        item.className = "summary-racial-trait";
+
+
+        const name = document.createElement("strong");
+
+        name.textContent = spell.name;
+
+
+        const description = document.createElement("span");
+
+        description.textContent = spell.description;
+
+
+        item.append(name, description);
+
+        container.appendChild(item);
+
+    });
+
+}
+
 /* ==============================
    Ability score information
    ============================== */
@@ -542,6 +628,8 @@ renderSummaryGuardianStone();
         "summary-magic",
         getSummaryClassMagic()
     );
+
+renderSummaryKnownSpells();
 
 renderSummaryFaction();
 
