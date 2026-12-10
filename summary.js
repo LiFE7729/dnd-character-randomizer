@@ -22,10 +22,9 @@ function getSummaryClassMagic() {
         return "Not Rolled";
     }
 
-    if (!character.class.magic) {
-        return "Not Applicable";
-    }
-
+return isSkyrimCampaign()
+    ? "Basic Magic"
+    : "Not Applicable";
     return character.classMagic || "Not Rolled";
 }
 
@@ -457,6 +456,7 @@ function renderSummaryFaction() {
    Summary Known Spells
    ============================== */
 
+
 function renderSummaryKnownSpells() {
 
     let container = document.getElementById(
@@ -464,7 +464,7 @@ function renderSummaryKnownSpells() {
     );
 
 
-    // Create the summary container only once.
+    // Create the summary container once.
 
     if (!container) {
 
@@ -482,6 +482,81 @@ function renderSummaryKnownSpells() {
         magicResult.parentElement.after(container);
 
     }
+
+
+    container.replaceChildren();
+
+
+    const universal = getUniversalSpells();
+
+    const classSpells = character.knownSpells || [];
+
+
+    container.hidden =
+        !isSkyrimCampaign() ||
+        !character.class;
+
+
+    if (container.hidden) {
+        return;
+    }
+
+
+    // Render a group of known spells.
+
+    function appendSpellGroup(title, spells) {
+
+        if (spells.length === 0) {
+            return;
+        }
+
+
+        const heading = document.createElement("div");
+
+        heading.className = "summary-traits-heading";
+        heading.textContent = title;
+
+        container.appendChild(heading);
+
+
+        spells.forEach(spell => {
+
+            const item = document.createElement("div");
+
+            item.className = "summary-racial-trait";
+
+
+            const name = document.createElement("strong");
+
+            name.textContent = spell.name;
+
+
+            const description = document.createElement("span");
+
+            description.textContent = spell.description;
+
+
+            item.append(name, description);
+
+            container.appendChild(item);
+
+        });
+
+    }
+
+
+    appendSpellGroup(
+        "Universal Spells",
+        universal
+    );
+
+
+    appendSpellGroup(
+        "Class Spells",
+        classSpells
+    );
+
+}
 
 
     // Remove previous spell information.
