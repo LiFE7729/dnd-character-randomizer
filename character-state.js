@@ -88,6 +88,9 @@ renderRace();        /* Restore Guardian Stone and class. */
 renderGuardianStone();
 renderClass();
 
+/* Restore faction and supernatural status. */
+
+renderFaction();
 
         /* Armor */
 
@@ -242,11 +245,11 @@ renderClass();
 
 renderGuardianStone();
 renderClass();
+renderFaction();
 
-    saveState(
-        TavernMode.getMode()
-    );
-
+saveState(
+    TavernMode.getMode()
+);
 
     document.addEventListener(
 
