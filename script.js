@@ -3,11 +3,17 @@
    ============================== */
 
 
+
 const character = {
     race: null,
     guardianStone: null,
     class: null,
     classMagic: null,
+
+    faction: null,
+    supernaturalFlip: null,
+    supernaturalCondition: null,
+
     armor: null,
 
     primaryWeapon: null,
@@ -467,6 +473,347 @@ function rollClassMagic() {
 
 
 /* ==============================
+   Skyrim Faction Randomizer
+   ============================== */
+
+// Create the faction panel only once.
+
+function createFactionPanel() {
+
+    let panel = document.getElementById(
+        "faction-panel"
+    );
+
+    if (panel) {
+        return panel;
+    }
+
+
+    // Locate the existing armor panel.
+
+    const armorResult = document.getElementById(
+        "armor-result"
+    );
+
+    const armorPanel = Array.from(
+        document.querySelector(".character-grid").children
+    ).find(element => element.contains(armorResult));
+
+
+    // Inherit the existing panel styling.
+
+    panel = document.createElement(
+        armorPanel.tagName.toLowerCase()
+    );
+
+    panel.id = "faction-panel";
+
+    panel.className =
+        armorPanel.className + " faction-panel";
+
+    panel.hidden = true;
+
+
+    // Construct the faction interface.
+
+    panel.innerHTML = `
+
+        <h2>Faction</h2>
+
+        <div class="faction-result"
+             id="faction-result">
+            —
+        </div>
+
+        <div class="faction-details"
+             id="faction-details">
+        </div>
+
+        <button type="button"
+                id="roll-faction">
+            Randomize Faction
+        </button>
+
+        <div id="supernatural-section"
+             class="supernatural-section"
+             hidden>
+
+            <h3 id="supernatural-title"></h3>
+
+            <div id="supernatural-coin"
+                 class="supernatural-coin"
+                 aria-hidden="true">
+                ?
+            </div>
+
+            <div id="supernatural-coin-result"
+                 class="supernatural-coin-result">
+            </div>
+
+            <div id="supernatural-result"
+                 class="supernatural-result"
+                 aria-live="polite">
+            </div>
+
+            <div id="supernatural-traits"
+                 class="supernatural-traits">
+            </div>
+
+            <button type="button"
+                    id="roll-supernatural">
+                Flip the Septim
+            </button>
+
+        </div>
+
+    `;
+
+
+    // Faction selection precedes armor.
+
+    armorPanel.before(panel);
+
+
+    // Register the new controls.
+
+    document.getElementById("roll-faction")
+        .addEventListener("click", rollFaction);
+
+    document.getElementById("roll-supernatural")
+        .addEventListener("click", rollSupernatural);
+
+    return panel;
+
+}
+
+
+// Display the current faction.
+
+function renderFaction() {
+
+    const panel = createFactionPanel();
+
+    panel.hidden = !isSkyrimCampaign();
+
+    if (panel.hidden) {
+
+        renderSupernatural();
+
+        return;
+
+    }
+
+
+    display(
+        "faction-result",
+        character.faction?.name || "—"
+    );
+
+    display(
+        "faction-details",
+        character.faction?.description ||
+        "Discover your faction affiliation."
+    );
+
+
+    renderSupernatural();
+
+}
+
+
+// Randomize an independent faction affiliation.
+
+function rollFaction() {
+
+    if (!isSkyrimCampaign()) {
+        return;
+    }
+
+
+    character.faction = randomItem(
+        SKYRIM_FACTIONS
+    );
+
+
+    // Clear previous supernatural results.
+
+    character.supernaturalFlip = null;
+    character.supernaturalCondition = null;
+
+
+    renderFaction();
+
+}
+
+
+/* ==============================
+   Supernatural Conditions
+   ============================== */
+
+// Display the selected supernatural condition.
+
+function renderSupernatural() {
+
+    const section = document.getElementById(
+        "supernatural-section"
+    );
+
+    const traits = document.getElementById(
+        "supernatural-traits"
+    );
+
+
+    // Determine faction eligibility.
+
+    const eligibleCondition =
+        character.faction?.condition;
+
+
+    section.hidden =
+        !isSkyrimCampaign() ||
+        !eligibleCondition;
+
+
+    // Remove previous supernatural traits.
+
+    traits.replaceChildren();
+
+    if (section.hidden) {
+        return;
+    }
+
+
+    const condition =
+        SKYRIM_CONDITIONS[eligibleCondition];
+
+
+    display(
+        "supernatural-title",
+        condition.title
+    );
+
+
+    // No coin flip has been performed.
+
+    if (character.supernaturalFlip === null) {
+
+        display("supernatural-coin", "?");
+
+        display(
+            "supernatural-coin-result",
+            "50% chance"
+        );
+
+        display(
+            "supernatural-result",
+            "Awaiting Coin Flip"
+        );
+
+        return;
+
+    }
+
+
+    // Display the completed coin outcome.
+
+    display(
+        "supernatural-coin",
+        character.supernaturalFlip ? "H" : "T"
+    );
+
+    display(
+        "supernatural-coin-result",
+        character.supernaturalFlip
+            ? "Heads"
+            : "Tails"
+    );
+
+
+    // Tails: remain unafflicted.
+
+    if (!character.supernaturalCondition) {
+
+        display(
+            "supernatural-result",
+            "No Affliction"
+        );
+
+        return;
+
+    }
+
+
+    // Heads: acquire the faction's condition.
+
+    const acquiredCondition = SKYRIM_CONDITIONS[
+        character.supernaturalCondition
+    ];
+
+    display(
+        "supernatural-result",
+        acquiredCondition.name
+    );
+
+
+    // Display all associated supernatural traits.
+
+    acquiredCondition.traits.forEach(trait => {
+
+        const item = document.createElement("div");
+
+        item.className = "racial-trait";
+
+
+        const name = document.createElement("span");
+
+        name.className = "racial-trait-name";
+        name.textContent = trait.name;
+
+
+        const description = document.createElement("span");
+
+        description.className = "racial-trait-description";
+        description.textContent = trait.description;
+
+
+        item.append(name, description);
+
+        traits.appendChild(item);
+
+    });
+
+}
+
+
+// Determine supernatural status with a fair coin flip.
+
+function rollSupernatural() {
+
+    if (
+        !isSkyrimCampaign() ||
+        !character.faction?.condition
+    ) {
+        return;
+    }
+
+
+    // Heads grants the condition.
+    // Tails leaves the character unafflicted.
+
+    character.supernaturalFlip = coinFlip();
+
+    character.supernaturalCondition =
+        character.supernaturalFlip
+            ? character.faction.condition
+            : null;
+
+
+    renderSupernatural();
+
+}
+
+
+/* ==============================
    Armor randomizer
    ============================== */
 
@@ -764,9 +1111,21 @@ function randomizeAll() {
         rollGuardianStone();
     }
 
-    rollClass();
-    rollClassMagic();
-    rollArmor();
+rollClass();
+rollClassMagic();
+
+
+// Skyrim determines faction affiliation
+// before selecting starting armor.
+
+if (isSkyrimCampaign()) {
+
+    rollFaction();
+    rollSupernatural();
+
+}
+
+rollArmor();
 
     rollWeapon();
     rollDualWield();
@@ -808,6 +1167,11 @@ if (typeof TavernMode !== "undefined") {
 
 renderGuardianStone();
 renderClass();
+
+// Reset faction and supernatural information.
+
+renderFaction();
+
     display("armor-result", "—");
     display("weapon-result", "—");
 
