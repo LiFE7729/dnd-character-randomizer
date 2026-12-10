@@ -22,9 +22,9 @@ function getSummaryClassMagic() {
         return "Not Rolled";
     }
 
-return isSkyrimCampaign()
-    ? "Basic Magic"
-    : "Not Applicable";
+    if (!character.class.magic) {
+        return isSkyrimCampaign() ? "Basic Magic" : "Not Applicable";
+    }
     return character.classMagic || "Not Rolled";
 }
 
@@ -555,61 +555,6 @@ function renderSummaryKnownSpells() {
         "Class Spells",
         classSpells
     );
-
-}
-
-
-    // Remove previous spell information.
-
-    container.replaceChildren();
-
-    const spells = character.knownSpells || [];
-
-    container.hidden =
-        !isSkyrimCampaign() ||
-        !character.class?.magic ||
-        spells.length === 0;
-
-    if (container.hidden) {
-        return;
-    }
-
-
-    // Create the section heading.
-
-    const heading = document.createElement("div");
-
-    heading.className = "summary-traits-heading";
-
-    heading.textContent = "Known Spells";
-
-    container.appendChild(heading);
-
-
-    // Display each known spell.
-
-    spells.forEach(spell => {
-
-        const item = document.createElement("div");
-
-        item.className = "summary-racial-trait";
-
-
-        const name = document.createElement("strong");
-
-        name.textContent = spell.name;
-
-
-        const description = document.createElement("span");
-
-        description.textContent = spell.description;
-
-
-        item.append(name, description);
-
-        container.appendChild(item);
-
-    });
 
 }
 
