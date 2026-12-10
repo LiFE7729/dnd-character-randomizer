@@ -4,11 +4,13 @@
 
 
 
+
 const character = {
     race: null,
     guardianStone: null,
     class: null,
     classMagic: null,
+    knownSpells: null,
 
     faction: null,
     supernaturalFlip: null,
@@ -339,7 +341,7 @@ function rollGuardianStone() {
 
     character.class = null;
     character.classMagic = null;
-
+    character.knownSpells = null;
 
     // Refresh the Stone and class panels.
 
@@ -421,6 +423,7 @@ function rollClass() {
     // Clear previous class magic.
 
     character.classMagic = null;
+    character.knownSpells = null;
 
 
 renderClass();
@@ -433,44 +436,376 @@ updateClassMagic();
    Class magic randomizer
    ============================== */
 
+
+// Return the current class's eligible magic schools.
+
+function getEligibleMagicSchools() {
+
+    if (!character.class?.magic) {
+        return [];
+    }
+
+    if (!isSkyrimCampaign()) {
+        return MAGIC;
+    }
+
+    return character.class.schools || [];
+
+}
+
+
+/* ==============================
+   Known Spell Interface
+   ============================== */
+
+// Create the known spell container only once.
+
+function createKnownSpellContainer() {
+
+    let container = document.getElementById(
+        "known-spells"
+    );
+
+    if (container) {
+        return container;
+    }
+
+    container = document.createElement("div");
+
+    container.id = "known-spells";
+    container.className = "known-spells";
+    container.hidden = true;
+
+    document.getElementById("class-magic-details")
+        .insertAdjacentElement("afterend", container);
+
+    return container;
+
+}
+
+
+// Display the character's known starting spells.
+
+function renderKnownSpells() {
+
+    const container = createKnownSpellContainer();
+
+    container.replaceChildren();
+
+    const spells = character.knownSpells || [];
+
+    container.hidden =
+        !isSkyrimCampaign() ||
+        !character.class?.magic ||
+        spells.length === 0;
+
+    if (container.hidden) {
+        return;
+    }
+
+
+    // Display the known spell heading.
+
+    const heading = document.createElement("div");
+
+    heading.className = "known-spells-heading";
+
+    heading.textContent =
+        `Known Spells (${spells.length})`;
+
+    container.appendChild(heading);
+
+
+    // Construct each individual spell card.
+
+    spells.forEach((spell, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "known-spell";
+
+
+        const information = document.createElement("div");
+
+        information.className = "known-spell-information";
+
+
+        const name = document.createElement("span");
+
+        name.className = "known-spell-name";
+        name.textContent = spell.name;
+
+
+        const description = document.createElement("span");
+
+        description.className = "known-spell-description";
+        description.textContent = spell.description;
+
+
+        information.append(name, description);
+
+
+        // Individual spell reroll button.
+
+        const reroll = document.createElement("button");
+
+        reroll.type = "button";
+        reroll.className = "spell-reroll";
+        reroll.textContent = "↻";
+
+        reroll.title = `Reroll ${spell.name}`;
+
+        reroll.setAttribute(
+            "aria-label",
+            `Reroll ${spell.name}`
+        );
+
+        reroll.addEventListener("click", () => {
+
+            rerollKnownSpell(index);
+
+        });
+
+
+        card.append(information, reroll);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+/* ==============================
+   Starting Spell Generation
+   ============================== */
+
+// Generate unique spells from a selected school.
+
+function generateStartingSpells(school, count) {
+
+    const available = [
+        ...(SKYRIM_MAGIC[school] || [])
+    ];
+
+    const selected = [];
+
+
+    // Randomly select without replacement.
+
+    while (
+        selected.length < count &&
+        available.length > 0
+    ) {
+
+        const index = Math.floor(
+            Math.random() * available.length
+        );
+
+        selected.push(
+            available.splice(index, 1)[0]
+        );
+
+    }
+
+    return selected;
+
+}
+
+
+// Reroll one known spell without changing the others.
+
+function rerollKnownSpell(index) {
+
+    if (
+        !isSkyrimCampaign() ||
+        !character.classMagic ||
+        !character.knownSpells ||
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= character.knownSpells.length
+    ) {
+        return;
+    }
+
+
+    // Exclude every currently known spell,
+    // including the spell being replaced.
+
+    const knownNames = character.knownSpells.map(
+        spell => spell.name
+    );
+
+    const available = (
+        SKYRIM_MAGIC[character.classMagic] || []
+    ).filter(spell =>
+
+        !knownNames.includes(spell.name)
+
+    );
+
+
+    if (available.length === 0) {
+        return;
+    }
+
+
+    // Replace only the selected spell.
+
+    character.knownSpells[index] =
+        randomItem(available);
+
+
+    renderKnownSpells();
+
+}
+
+
+/* ==============================
+   Class Magic Rendering
+   ============================== */
+
 function updateClassMagic() {
 
-    const eligible = Boolean(character.class?.magic);
+    const eligible = Boolean(
+        character.class?.magic
+    );
 
-    enableButton("roll-class-magic", eligible);
+    const skyrim = isSkyrimCampaign();
+
+    const schools = getEligibleMagicSchools();
+
+
+    enableButton(
+        "roll-class-magic",
+        eligible && schools.length > 0
+    );
+
+
+    // No class has been selected.
 
     if (!character.class) {
 
         display("class-magic-result", "—");
         display("class-magic-details", "");
 
-    } else if (!eligible) {
+    }
 
-        display("class-magic-result", "Not Applicable");
-        display("class-magic-details", "Non-spellcasting class");
 
-    } else {
+    // Non-spellcasting class.
+
+    else if (!eligible) {
+
+        display(
+            "class-magic-result",
+            "Not Applicable"
+        );
+
+        display(
+            "class-magic-details",
+            "Non-spellcasting class"
+        );
+
+    }
+
+
+    // Skyrim school of magic.
+
+    else if (skyrim) {
 
         display(
             "class-magic-result",
             character.classMagic || "Ready to Roll"
         );
 
-        display("class-magic-details", "Spellcasting class");
+        if (character.classMagic) {
+
+            const count =
+                character.knownSpells?.length || 0;
+
+            display(
+                "class-magic-details",
+                `${count} starting spells`
+            );
+
+        } else {
+
+            display(
+                "class-magic-details",
+                "Eligible: " + schools.join(" | ")
+            );
+
+        }
+
     }
+
+
+    // Preserve original D&D behavior.
+
+    else {
+
+        display(
+            "class-magic-result",
+            character.classMagic || "Ready to Roll"
+        );
+
+        display(
+            "class-magic-details",
+            "Spellcasting class"
+        );
+
+    }
+
+
+    renderKnownSpells();
+
 }
+
+
+/* ==============================
+   Class Magic Randomization
+   ============================== */
 
 function rollClassMagic() {
 
-    if (!character.class?.magic) {
+    const schools = getEligibleMagicSchools();
+
+    if (schools.length === 0) {
         return;
     }
 
-    character.classMagic = randomItem(MAGIC);
+
+    // Skyrim selects a school and unique spells.
+
+    if (isSkyrimCampaign()) {
+
+        character.classMagic = randomItem(schools);
+
+        character.knownSpells = generateStartingSpells(
+
+            character.classMagic,
+
+            character.class.spellCount
+
+        );
+
+    }
+
+
+    // D&D retains its original magic system.
+
+    else {
+
+        character.classMagic = randomItem(MAGIC);
+
+        character.knownSpells = null;
+
+    }
+
 
     updateClassMagic();
-}
 
+}
 
 /* ==============================
    Skyrim Faction Randomizer
