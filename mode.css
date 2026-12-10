@@ -277,3 +277,56 @@ html[data-mode="skyrim"] #mode-toggle:hover:not(:disabled) {
 
 }
 
+/* =========================================
+   Skyrim Guardian Stone Panel
+   ========================================= */
+
+.guardian-stone-panel[hidden],
+.summary-guardian-stone[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* Guardian Stone result */
+
+.guardian-stone-result {
+
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+
+    text-align: center;
+
+    color: #eedcc0;
+
+    margin: 12px 0 6px;
+
+}
+
+
+/* Guardian Stone description */
+
+.guardian-stone-details {
+
+    font-size: 0.85rem;
+    line-height: 1.45;
+
+    text-align: center;
+
+    color: #c6a57c;
+
+    margin-bottom: 12px;
+
+}
+
+
+/* Guardian Stone randomization button */
+
+#roll-guardian-stone {
+
+    width: 100%;
+
+}
+
