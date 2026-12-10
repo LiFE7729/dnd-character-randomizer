@@ -1,3 +1,45 @@
+/* ==============================
+   Current character
+   ============================== */
+
+const character = {
+    race: null,
+    class: null,
+    classMagic: null,
+    armor: null,
+
+    primaryWeapon: null,
+    dualWield: null,
+    secondaryWeapon: null,
+
+    primaryMagic: null,
+    secondaryMagic: null
+};
+
+
+/* ==============================
+   Utility functions
+   ============================== */
+
+// Select a random entry from an array.
+function randomItem(array) {
+    return array[Math.floor(Math.random() * array.length)];
+}
+
+// Simulate a 50/50 coin flip.
+function coinFlip() {
+    return Math.random() < 0.5;
+}
+
+// Update an element's displayed text.
+function display(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+// Enable or disable a button.
+function enableButton(id, enabled) {
+    document.getElementById(id).disabled = !enabled;
+}
 
 /* ==============================
    Campaign Race Randomizer
