@@ -187,33 +187,6 @@ function rollRace() {
 }
 
 /* ==============================
-   Race randomizer
-   ============================== */
-
-
-function rollRace() {
-
-    character.race = randomItem(RACES);
-
-    display("race-result", character.race.name);
-
-    // Display racial ability bonuses.
-    const bonuses = Object.entries(character.race.bonuses)
-        .map(([ability, value]) => {
-            return `${ability} ${value > 0 ? "+" : ""}${value}`;
-        })
-        .join(" | ");
-
-    display("race-bonuses", bonuses);
-
-    // Recalculate assigned ability scores.
-    if (typeof renderAbilityScores === "function") {
-        renderAbilityScores();
-    }
-}
-
-
-/* ==============================
    Class randomizer
    ============================== */
 
