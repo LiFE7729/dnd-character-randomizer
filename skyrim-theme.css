@@ -1,0 +1,131 @@
+/* Skyrim visual theme - load after mode.css. */
+html[data-mode="skyrim"] {
+    --background: #292f35;
+    --surface: #171b20;
+    --border: #697780;
+    --text: #e4e8eb;
+    --muted: #b8c4cc;
+    --accent: #b8c4cc;
+    --accent-hover: #a4d4f2;
+    --oak-dark: #171b20;
+    --oak-light: #303b43;
+    --leather: #697780;
+    --brass: #b8c4cc;
+    --parchment: #d1cfc5;
+    --parchment-dark: #a7a9a5;
+    --ink: #292f35;
+    --wax: #394b59;
+    --wax-hover: #526879;
+    --silver-button: linear-gradient(180deg, #e4e8eb, #b8c4cc 45%, #8797a2);
+    --dark-button: linear-gradient(180deg, #414b53, #252d34);
+}
+html[data-mode="skyrim"] body {
+    background-color: var(--background);
+    background-image: linear-gradient(#10182020, #10182040), url("assets/textures/skyrim-background.webp");
+}
+html[data-mode="skyrim"] header {
+    background: radial-gradient(ellipse at center, #a4d4f215, transparent 75%);
+}
+html[data-mode="skyrim"] header h1 {
+    color: var(--text);
+    text-shadow: 0 2px 3px #000, 0 0 20px #a4d4f240;
+}
+html[data-mode="skyrim"] header p { color: var(--text); }
+
+/* Rotate the three framed leather assets. */
+html[data-mode="skyrim"] .category:nth-child(3n + 1) { --leather-texture: url("assets/textures/skyrim-leather-1.webp"); }
+html[data-mode="skyrim"] .category:nth-child(3n + 2) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
+html[data-mode="skyrim"] .category:nth-child(3n) { --leather-texture: url("assets/textures/skyrim-leather-3.webp"); }
+html[data-mode="skyrim"] .ability-section,
+html[data-mode="skyrim"] :is(#toolkit-panel, #pouch-panel, #coin-panel) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
+html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel) {
+    background-color: var(--surface);
+    background-image: var(--leather-texture);
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-color: transparent;
+    box-shadow: 0 5px 16px #0008;
+}
+/* Artwork already contains decorative corners. */
+html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel)::before,
+html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel)::after { content: none; }
+html[data-mode="skyrim"] :is(.result, .guardian-stone-result, .faction-result, .supernatural-result, .racial-trait-description, .known-spell-description) { color: var(--text); }
+html[data-mode="skyrim"] :is(.guardian-stone-details, .faction-details, .armor-details, .supernatural-coin-result) { color: var(--muted); }
+html[data-mode="skyrim"] :is(.racial-trait-name, .known-spell-name, .known-spells-heading, .armor-category, #supernatural-title) { color: var(--brass); }
+html[data-mode="skyrim"] .armor-faction-exclusive { color: var(--accent-hover); }
+html[data-mode="skyrim"] :is(.racial-traits, .known-spells, .supernatural-section, .skyrim-disclosure, .known-spell, .universal-spell-indicator) { border-color: #69778080; }
+html[data-mode="skyrim"] :is(.known-spell, .weapon-magic-card, .dice-tray, .score-pool, .quick-roll-controls, #pouch-tray) { background: #10182088; border-color: var(--border); }
+
+/* Silver action controls; exclude dice and specialized controls. */
+html[data-mode="skyrim"] button:not(.die):not(.ability):not(.score-token):not(.dice-selector):not(.pouch-add-die):not(.pouch-selected-die):not(.toolkit-item):not(#toolkit-toggle):not(#mode-toggle),
+html[data-mode="skyrim"] :is(#randomize-all, #copy-character, #download-character) {
+    background: var(--silver-button);
+    color: #171b20;
+    border-color: #c8dce8;
+    --button-depth: #46535d;
+    --button-glow: #a4d4f290;
+}
+html[data-mode="skyrim"] button.secondary:not(#randomize-all):not(#copy-character):not(.die):not(.ability):not(#mode-toggle) {
+    background: var(--dark-button);
+    color: #e4e8eb;
+    border-color: #697780;
+    --button-depth: #101419;
+}
+html[data-mode="skyrim"] button:not(.die):not(.ability):not(#mode-toggle):not(:disabled) {
+    --button-depth: #46535d;
+    --button-glow: #a4d4f290;
+    box-shadow: inset 0 1px 1px #ffffff50, 0 3px 0 var(--button-depth), 0 0 7px #a4d4f240;
+}
+html[data-mode="skyrim"] button:not(.die):not(.ability):not(#mode-toggle):not(:disabled):hover {
+    filter: brightness(1.15);
+    box-shadow: inset 0 1px 1px #ffffff70, 0 3px 0 var(--button-depth), 0 0 14px var(--button-glow);
+}
+html[data-mode="skyrim"] button:not(.die):not(.ability):not(#mode-toggle):not(:disabled):active { box-shadow: inset 0 2px 4px #0006; }
+html[data-mode="skyrim"] button:not(.die):not(.ability):disabled { box-shadow: none; }
+html[data-mode="skyrim"] button:focus-visible { outline-color: #a4d4f2; }
+html[data-mode="skyrim"] #known-spells .spell-reroll:focus-visible { outline-color: #a4d4f2; }
+
+/* Score and dice controls: retain the ivory dice themselves. */
+html[data-mode="skyrim"] :is(.ability, .score-token, .dice-selector) { background: #202930; color: var(--text); border-color: var(--border); }
+html[data-mode="skyrim"] :is(.ability, .score-token, .dice-selector):hover:not(:disabled) { background: #394852; border-color: var(--accent-hover); }
+html[data-mode="skyrim"] .ability.ready { border-color: var(--accent-hover); }
+html[data-mode="skyrim"] .score-token.selected { background: #526879; color: #fff; border-color: #a4d4f2; }
+html[data-mode="skyrim"] .ability .ability-total,
+html[data-mode="skyrim"] .ability .ability-modifier { color: var(--text); }
+html[data-mode="skyrim"] #toolkit-toggle { background: radial-gradient(circle, #414b53, #171b20); border-color: var(--brass); }
+html[data-mode="skyrim"] #toolkit-panel .toolkit-item,
+html[data-mode="skyrim"] #pouch-panel :is(.pouch-add-die, .pouch-selected-die) { background: var(--dark-button); border-color: var(--border); color: var(--text); }
+html[data-mode="skyrim"] #pouch-panel .pouch-selected-die.pouch-unrolled { border-color: var(--brass); }
+html[data-mode="skyrim"] #pouch-tray.pouch-rolling .pouch-unrolled { border-color: var(--border); }
+html[data-mode="skyrim"] .pouch-die-value { color: var(--text); }
+html[data-mode="skyrim"] .pouch-selected-die:hover .pouch-remove { color: var(--accent-hover); }
+html[data-mode="skyrim"] #toolkit-panel #mode-toggle { color: #b8c4cc; }
+html[data-mode="skyrim"] #toolkit-panel #mode-toggle:hover:not(:disabled) { color: #e4e8eb; filter: drop-shadow(0 0 5px #a4d4f270); }
+
+/* Cool parchment and dark ink. Typography is a later stage. */
+html[data-mode="skyrim"] .summary-section {
+    --background: #c3c4bf;
+    --surface: #d1cfc5;
+    --border: #777f83;
+    --text: #20282e;
+    --muted: #414b53;
+    --accent: #394b59;
+    --accent-hover: #20282e;
+    --ink: #20282e;
+    --wax: #394b59;
+    color: var(--ink);
+    background-color: #d1cfc5;
+    background-image: url("assets/textures/skyrim-parchment.webp");
+    border-color: #697780;
+}
+html[data-mode="skyrim"] .summary-header { border-color: var(--border); }
+html[data-mode="skyrim"] .summary-section :is(h2, h3, .summary-row span, .summary-ability-name, .summary-ability-breakdown, .summary-traits-heading, .summary-supernatural-status) { color: var(--muted); }
+html[data-mode="skyrim"] .summary-section :is(.summary-row strong, .summary-title, .summary-racial-traits, .summary-racial-trait strong, .summary-ability-total) { color: var(--ink); }
+html[data-mode="skyrim"] .summary-section :is(.summary-racial-traits, .summary-traits-heading) { border-color: #69778060; }
+html[data-mode="skyrim"] .summary-ability { background: #69778015; border-color: var(--border); box-shadow: inset 0 0 12px #69778015; }
+html[data-mode="skyrim"] ::selection { background: #526879; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-mode="skyrim"] button { transition: none; }
+    html[data-mode="skyrim"] button:not(.die):not(.ability):not(:disabled):active { transform: none; }
+}
