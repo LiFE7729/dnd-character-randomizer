@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@400;500;700&family=IM+Fell+English:ital@0;1&display=swap');
+
 /* Skyrim visual theme - load after mode.css. */
 html[data-mode="skyrim"] {
     --background: #292f35;
@@ -134,3 +136,82 @@ html[data-mode="skyrim"] ::selection { background: #526879; color: #fff; }
 html[data-mode="skyrim"] .header-emblem {
     filter: drop-shadow(0 3px 4px #000a) drop-shadow(0 0 5px #a4d4f240);
 }
+
+/* =========================================
+   Stage 2.1.6 - Skyrim Typography
+   ========================================= */
+
+/* Campaign-specific font families */
+
+html[data-mode="skyrim"] {
+
+    --font-heading: "Alegreya SC", Georgia, serif;
+
+    --font-body: "Crimson Text", Georgia, serif;
+
+    --font-journal: "IM Fell English", Georgia, serif;
+
+}
+
+
+/* Nordic-inspired headings and results */
+
+html[data-mode="skyrim"] header h1,
+html[data-mode="skyrim"] .category h2,
+html[data-mode="skyrim"] .result,
+html[data-mode="skyrim"] .guardian-stone-result,
+html[data-mode="skyrim"] .faction-result,
+html[data-mode="skyrim"] .supernatural-result {
+
+    font-family: var(--font-heading);
+    font-weight: 700;
+
+}
+
+
+/* Character journal typography */
+
+html[data-mode="skyrim"] .summary-section {
+
+    font-family: var(--font-journal);
+
+}
+
+
+/* Journal headings */
+
+html[data-mode="skyrim"] .summary-section h2,
+html[data-mode="skyrim"] .summary-section h3,
+html[data-mode="skyrim"] .summary-title,
+html[data-mode="skyrim"] .summary-traits-heading,
+html[data-mode="skyrim"] .summary-supernatural-status {
+
+    font-family: var(--font-journal);
+    font-weight: 400;
+
+}
+
+
+/* Handwritten character information */
+
+html[data-mode="skyrim"] .summary-row strong,
+html[data-mode="skyrim"] .summary-racial-trait,
+html[data-mode="skyrim"] .summary-magic {
+
+    font-family: var(--font-journal);
+    font-style: italic;
+
+}
+
+
+/* Journal ability scores */
+
+html[data-mode="skyrim"] .summary-ability-name,
+html[data-mode="skyrim"] .summary-ability-total,
+html[data-mode="skyrim"] .summary-ability-modifier,
+html[data-mode="skyrim"] .summary-ability-breakdown {
+
+    font-family: var(--font-journal);
+
+}
+
