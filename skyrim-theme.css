@@ -248,41 +248,36 @@ html[data-mode="skyrim"] .ability-section {
 
     /* Independent frame dimensions */
     --frame-corner: 46px;
-    --frame-diamond: 38px;
+    --frame-diamond: 48px;
 
     /* Remove the previous stretched frame */
     border-image: none;
     background-color: var(--surface);
     box-shadow: 0 5px 16px #0008;
-    border: 5px ridge #b8c4cc;
+    border: 1px solid #697780;
     border-radius: 5px;
 
     /* Reserve clearance for decorations */
     padding: 48px 32px 48px;
 
-    /* Assemble corners over the leather */
+    /* Fixed-size mirrored corners, textured edges and plain leather. */
     background-image:
         url("assets/textures/skyrim-frame-corner.webp"),
-        url("assets/textures/skyrim-frame-corner.webp"),
-        url("assets/textures/skyrim-frame-corner.webp"),
-        url("assets/textures/skyrim-frame-corner.webp"),
+        url("assets/textures/skyrim-frame-corner-tr.webp"),
+        url("assets/textures/skyrim-frame-corner-bl.webp"),
+        url("assets/textures/skyrim-frame-corner-br.webp"),
+        url("assets/textures/skyrim-frame-edge.webp"),
+        url("assets/textures/skyrim-frame-edge.webp"),
+        url("assets/textures/skyrim-frame-edge-vertical.webp"),
+        url("assets/textures/skyrim-frame-edge-vertical.webp"),
         url("assets/textures/skyrim-leather-plain.webp");
-
-    background-position:
-        top left,
-        top right,
-        bottom left,
-        bottom right,
-        center;
-
-    background-size:
-        var(--frame-corner) auto,
-        var(--frame-corner) auto,
-        var(--frame-corner) auto,
-        var(--frame-corner) auto,
-        cover;
-
-    background-repeat: no-repeat;
+    background-position: top left, top right, bottom left, bottom right,
+        top center, bottom center, left center, right center, center;
+    background-size: var(--frame-corner) auto, var(--frame-corner) auto,
+        var(--frame-corner) auto, var(--frame-corner) auto,
+        100px 12px, 100px 12px, 12px 100px, 12px 100px, cover;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat,
+        repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
 
 }
 
@@ -362,7 +357,7 @@ html[data-mode="skyrim"] .weapon-magic-grid {
     html[data-mode="skyrim"] .ability-section {
 
         --frame-corner: 32px;
-        --frame-diamond: 28px;
+        --frame-diamond: 36px;
 
         padding: 36px 16px;
 
