@@ -260,24 +260,26 @@ html[data-mode="skyrim"] .ability-section {
     /* Reserve clearance for decorations */
     padding: 48px 32px 48px;
 
-    /* Fixed-size mirrored corners, textured edges and plain leather. */
+    /* Continuous edges overlap the corner artwork. */
+    --frame-edge: 13px;
     background-image:
+        url("assets/textures/skyrim-frame-edge.webp"),
+        url("assets/textures/skyrim-frame-edge.webp"),
+        url("assets/textures/skyrim-frame-edge-vertical.webp"),
+        url("assets/textures/skyrim-frame-edge-vertical.webp"),
         url("assets/textures/skyrim-frame-corner.webp"),
         url("assets/textures/skyrim-frame-corner-tr.webp"),
         url("assets/textures/skyrim-frame-corner-bl.webp"),
         url("assets/textures/skyrim-frame-corner-br.webp"),
-        url("assets/textures/skyrim-frame-edge.webp"),
-        url("assets/textures/skyrim-frame-edge.webp"),
-        url("assets/textures/skyrim-frame-edge-vertical.webp"),
-        url("assets/textures/skyrim-frame-edge-vertical.webp"),
         url("assets/textures/skyrim-leather-plain.webp");
-    background-position: top left, top right, bottom left, bottom right,
-        top center, bottom center, left center, right center, center;
-    background-size: var(--frame-corner) auto, var(--frame-corner) auto,
+    background-position: top center, bottom center, left center, right center,
+        top left, top right, bottom left, bottom right, center;
+    background-size: 108px var(--frame-edge), 108px var(--frame-edge),
+        var(--frame-edge) 108px, var(--frame-edge) 108px,
         var(--frame-corner) auto, var(--frame-corner) auto,
-        100px 12px, 100px 12px, 12px 100px, 12px 100px, cover;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat,
-        repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
+        var(--frame-corner) auto, var(--frame-corner) auto, cover;
+    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y,
+        no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 
 }
 
@@ -292,7 +294,7 @@ html[data-mode="skyrim"] .ability-section::after {
     position: absolute;
 
     width: var(--frame-diamond);
-    height: var(--frame-diamond);
+    height: calc(var(--frame-diamond) * 0.92);
 
     left: 50%;
     right: auto;
@@ -314,10 +316,10 @@ html[data-mode="skyrim"] .ability-section::after {
 
 html[data-mode="skyrim"] .ability-section::before {
 
-    top: 0;
+    top: calc(var(--frame-edge) / 2);
     bottom: auto;
 
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -40%);
 
 }
 
@@ -327,9 +329,9 @@ html[data-mode="skyrim"] .ability-section::before {
 html[data-mode="skyrim"] .ability-section::after {
 
     top: auto;
-    bottom: 0;
+    bottom: calc(var(--frame-edge) / 2);
 
-    transform: translate(-50%, 50%) rotate(180deg);
+    transform: translate(-50%, 40%) rotate(180deg);
 
 }
 
@@ -357,6 +359,7 @@ html[data-mode="skyrim"] .weapon-magic-grid {
     html[data-mode="skyrim"] .ability-section {
 
         --frame-corner: 32px;
+        --frame-edge: 9px;
         --frame-diamond: 36px;
 
         padding: 36px 16px;
