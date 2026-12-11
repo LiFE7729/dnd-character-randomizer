@@ -129,3 +129,8 @@ html[data-mode="skyrim"] ::selection { background: #526879; color: #fff; }
     html[data-mode="skyrim"] button { transition: none; }
     html[data-mode="skyrim"] button:not(.die):not(.ability):not(:disabled):active { transform: none; }
 }
+
+/* Skyrim header emblem: subtle cold metallic glow. */
+html[data-mode="skyrim"] .header-emblem {
+    filter: drop-shadow(0 3px 4px #000a) drop-shadow(0 0 5px #a4d4f240);
+}
