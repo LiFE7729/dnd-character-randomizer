@@ -1112,3 +1112,71 @@ html[data-mode="skyrim"] #secondary-magic-result {
 
     text-align: center;
 }
+
+/* =========================================
+   Campaign-Specific Switch Logos
+   ========================================= */
+
+/* Maintain consistent icon dimensions. */
+
+#mode-toggle-icon img {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+
+}
+
+
+/* D&D — subtle brass outline. */
+
+#toolkit-panel #mode-toggle img {
+
+    filter:
+        drop-shadow(1px 0 0 #b88642)
+        drop-shadow(-1px 0 0 #b88642)
+        drop-shadow(0 1px 0 #b88642)
+        drop-shadow(0 -1px 0 #b88642);
+
+}
+
+
+/* Skyrim — subtle silver outline. */
+
+html[data-mode="skyrim"] #toolkit-panel #mode-toggle img {
+
+    filter:
+        drop-shadow(1px 0 0 #b8c4cc)
+        drop-shadow(-1px 0 0 #b8c4cc)
+        drop-shadow(0 1px 0 #b8c4cc)
+        drop-shadow(0 -1px 0 #b8c4cc);
+
+}
+
+
+/* Slightly brighter when hovering. */
+
+#toolkit-panel #mode-toggle:hover img {
+
+    filter:
+        drop-shadow(1px 0 0 #f2ce8e)
+        drop-shadow(-1px 0 0 #f2ce8e)
+        drop-shadow(0 1px 0 #f2ce8e)
+        drop-shadow(0 -1px 0 #f2ce8e);
+
+}
+
+html[data-mode="skyrim"] #toolkit-panel #mode-toggle:hover img {
+
+    filter:
+        drop-shadow(1px 0 0 #e4e8eb)
+        drop-shadow(-1px 0 0 #e4e8eb)
+        drop-shadow(0 1px 0 #e4e8eb)
+        drop-shadow(0 -1px 0 #e4e8eb);
+
+}
