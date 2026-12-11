@@ -1097,16 +1097,6 @@ function createFactionPanel() {
 
             <h3 id="supernatural-title"></h3>
 
-            <div id="supernatural-coin"
-                 class="supernatural-coin"
-                 aria-hidden="true">
-                ?
-            </div>
-
-            <div id="supernatural-coin-result"
-                 class="supernatural-coin-result">
-            </div>
-
             <div id="supernatural-result"
                  class="supernatural-result"
                  aria-live="polite">
@@ -1118,7 +1108,7 @@ function createFactionPanel() {
 
             <button type="button"
                     id="roll-supernatural">
-                Flip the Septim
+                Roll for Affliction
             </button>
 
         </div>
@@ -1253,7 +1243,7 @@ function renderSupernatural() {
 
 const supernaturalLabel =
     character.supernaturalFlip === null
-        ? "Supernatural — Awaiting Flip"
+        ? "Supernatural — Awaiting Roll"
         : character.supernaturalCondition ||
           "No Affliction";
 
@@ -1287,36 +1277,14 @@ updateExpandableDetails(
 
     if (character.supernaturalFlip === null) {
 
-        display("supernatural-coin", "?");
-
-        display(
-            "supernatural-coin-result",
-            "50% chance"
-        );
-
         display(
             "supernatural-result",
-            "Awaiting Coin Flip"
+            "Awaiting Roll"
         );
 
         return;
 
     }
-
-
-    // Display the completed coin outcome.
-
-    display(
-        "supernatural-coin",
-        character.supernaturalFlip ? "H" : "T"
-    );
-
-    display(
-        "supernatural-coin-result",
-        character.supernaturalFlip
-            ? "Heads"
-            : "Tails"
-    );
 
 
     // Tails: remain unafflicted.
@@ -2016,7 +1984,7 @@ function updateSecondaryWeapon() {
             "secondary-weapon-result",
 
             skyrim
-                ? "Awaiting Coin Flip"
+                ? "Awaiting Roll"
                 : "Awaiting Dual Wield"
 
         );
@@ -2528,7 +2496,7 @@ function renderEquipmentLabels() {
 
     setEquipmentButtonLabel(
         "roll-dual-wield",
-        skyrim ? "Flip the Septim" : "Roll Dual Wield"
+        skyrim ? "Roll for Secondary Equipment" : "Roll Dual Wield"
     );
 
     setEquipmentButtonLabel(
