@@ -132,7 +132,7 @@ function getSummarySecondaryWeapon() {
 
     if (character.dualWield === null) {
 return isSkyrimCampaign()
-    ? "Awaiting Coin Flip"
+    ? "Awaiting Roll"
     : "Awaiting Dual Wield";    }
 
     return formatSummaryWeapon(
@@ -405,7 +405,7 @@ function renderSummaryFaction() {
 
     status.textContent =
         character.supernaturalFlip === null
-            ? "Awaiting Coin Flip"
+            ? "Awaiting Roll"
             : character.supernaturalCondition ||
               "No Affliction";
 
@@ -809,7 +809,7 @@ function generateSkyrimCharacterText() {
     if (character.faction?.condition) {
         section("SUPERNATURAL STATUS");
         const condition = SKYRIM_CONDITIONS[character.supernaturalCondition];
-        lines.push(character.supernaturalFlip === null ? "Awaiting Coin Flip" : condition?.name || "No Affliction");
+        lines.push(character.supernaturalFlip === null ? "Awaiting Roll" : condition?.name || "No Affliction");
         if (condition) entries(condition.traits);
     }
     if (character.class) {
