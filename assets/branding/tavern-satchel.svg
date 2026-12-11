@@ -1,0 +1,50 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 64 64">
+
+    <!-- Satchel Handle -->
+    <path
+        d="M23 20 V13 Q32 5 41 13 V20"
+        fill="none"
+        stroke="#d9a450"
+        stroke-width="4"
+    />
+
+    <!-- Leather Body -->
+    <rect
+        x="8" y="19"
+        width="48" height="37"
+        rx="7"
+        fill="#91613a"
+        stroke="#d9a450"
+        stroke-width="2"
+    />
+
+    <!-- Leather Flap -->
+    <path
+        d="M8 25 Q32 43 56 25 V21
+           Q56 17 51 17 H13
+           Q8 17 8 21 Z"
+        fill="#50321e"
+        stroke="#d9a450"
+        stroke-width="2"
+    />
+
+    <!-- Leather Straps -->
+    <path
+        d="M18 21 V51 M46 21 V51"
+        stroke="#c5aa7b"
+        stroke-width="3"
+    />
+
+    <!-- Brass Buckle -->
+    <rect
+        x="27" y="31"
+        width="10" height="11"
+        rx="2"
+        fill="#d9a450"
+        stroke="#795124"
+        stroke-width="2"
+    />
+
+</svg>
