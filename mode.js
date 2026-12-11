@@ -121,12 +121,18 @@ const TavernMode = (() => {
         );
 
 
-        /* Temporary icons until final artwork
-           has been prepared. */
+/* Display the destination campaign's logo. */
 
-        icon.textContent = isSkyrim
-            ? "&"
-            : "S";
+const switchLogo = document.createElement("img");
+
+switchLogo.src = isSkyrim
+    ? "assets/branding/dnd-switch.svg"
+    : "assets/branding/skyrim-switch.svg";
+
+switchLogo.alt = "";
+switchLogo.setAttribute("aria-hidden", "true");
+
+icon.replaceChildren(switchLogo);
 
     }
 
