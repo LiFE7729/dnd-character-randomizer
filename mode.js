@@ -79,7 +79,20 @@ const TavernMode = (() => {
             currentMode;
 
 
-        /* Temporary heading changes for testing. */
+        /* Switch header and browser branding with the campaign. */
+        const emblemPath = isSkyrim
+            ? "assets/branding/skyrim-emblem.svg"
+            : "assets/branding/tavern-emblem.svg";
+
+        document.getElementById("campaign-emblem").src = emblemPath;
+        document.getElementById("campaign-favicon").href = emblemPath;
+
+        // Keep the legacy ICO fallback exclusive to D&D.
+        const fallback = document.getElementById("fallback-favicon");
+        fallback.href = isSkyrim ? emblemPath : "favicon.ico";
+        fallback.type = isSkyrim ? "image/svg+xml" : "image/x-icon";
+
+        /* Campaign heading and subtitle. */
 
         document.title = isSkyrim
             ? "Skyrim Character Randomizer"
