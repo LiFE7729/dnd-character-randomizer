@@ -263,3 +263,141 @@ html[data-mode="skyrim"] .weapon-magic-grid {
     margin-bottom: 16px;
 
 }
+
+
+/* =========================================
+   Stage 2.1.8 - Responsive Ability Frame
+   ========================================= */
+
+html[data-mode="skyrim"] .ability-section {
+
+    position: relative;
+    box-sizing: border-box;
+
+    /* Independent frame dimensions */
+    --frame-corner: 46px;
+    --frame-diamond: 38px;
+
+    /* Remove the previous stretched frame */
+    border-image: none;
+    border: 5px ridge #b8c4cc;
+    border-radius: 5px;
+
+    /* Reserve clearance for decorations */
+    padding: 48px 32px 48px;
+
+    /* Assemble corners over the leather */
+    background-image:
+        url("assets/textures/skyrim-frame-corner.webp"),
+        url("assets/textures/skyrim-frame-corner.webp"),
+        url("assets/textures/skyrim-frame-corner.webp"),
+        url("assets/textures/skyrim-frame-corner.webp"),
+        url("assets/textures/skyrim-leather-plain.webp");
+
+    background-position:
+        top left,
+        top right,
+        bottom left,
+        bottom right,
+        center;
+
+    background-size:
+        var(--frame-corner) auto,
+        var(--frame-corner) auto,
+        var(--frame-corner) auto,
+        var(--frame-corner) auto,
+        cover;
+
+    background-repeat: no-repeat;
+
+}
+
+
+/* Independent center diamonds */
+
+html[data-mode="skyrim"] .ability-section::before,
+html[data-mode="skyrim"] .ability-section::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: var(--frame-diamond);
+    height: var(--frame-diamond);
+
+    left: 50%;
+    right: auto;
+
+    background:
+        url("assets/textures/skyrim-frame-diamond.webp")
+        center / contain no-repeat;
+
+    border: none;
+    opacity: 1;
+
+    pointer-events: none;
+
+}
+
+
+/* Upper diamond */
+
+html[data-mode="skyrim"] .ability-section::before {
+
+    top: 0;
+    bottom: auto;
+
+    transform: translate(-50%, -50%);
+
+}
+
+
+/* Lower diamond */
+
+html[data-mode="skyrim"] .ability-section::after {
+
+    top: auto;
+    bottom: 0;
+
+    transform: translate(-50%, 50%) rotate(180deg);
+
+}
+
+
+/* Staff Enchantments clearance */
+
+html[data-mode="skyrim"]
+.character-grid > .category:has(.weapon-magic-grid) {
+
+    padding: 48px 32px 64px;
+
+}
+
+html[data-mode="skyrim"] .weapon-magic-grid {
+
+    margin-bottom: 16px;
+
+}
+
+
+/* Mobile adjustments */
+
+@media (max-width: 600px) {
+
+    html[data-mode="skyrim"] .ability-section {
+
+        --frame-corner: 32px;
+        --frame-diamond: 28px;
+
+        padding: 36px 16px;
+
+    }
+
+    html[data-mode="skyrim"]
+    .character-grid > .category:has(.weapon-magic-grid) {
+
+        padding: 40px 24px 48px;
+
+    }
+
+}
