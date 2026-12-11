@@ -38,9 +38,8 @@ html[data-mode="skyrim"] header p { color: var(--text); }
 html[data-mode="skyrim"] .category:nth-child(3n + 1) { --leather-texture: url("assets/textures/skyrim-leather-1.webp"); }
 html[data-mode="skyrim"] .category:nth-child(3n + 2) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
 html[data-mode="skyrim"] .category:nth-child(3n) { --leather-texture: url("assets/textures/skyrim-leather-3.webp"); }
-html[data-mode="skyrim"] .ability-section,
 html[data-mode="skyrim"] :is(#toolkit-panel, #pouch-panel, #coin-panel) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
-html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel) {
+html[data-mode="skyrim"] :is(.category, #toolkit-panel, #pouch-panel, #coin-panel) {
     background-color: var(--surface);
     background-image: var(--leather-texture);
     background-size: 100% 100%;
@@ -50,8 +49,8 @@ html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch
     box-shadow: 0 5px 16px #0008;
 }
 /* Artwork already contains decorative corners. */
-html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel)::before,
-html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel)::after { content: none; }
+html[data-mode="skyrim"] :is(.category, #toolkit-panel, #pouch-panel, #coin-panel)::before,
+html[data-mode="skyrim"] :is(.category, #toolkit-panel, #pouch-panel, #coin-panel)::after { content: none; }
 html[data-mode="skyrim"] :is(.result, .guardian-stone-result, .faction-result, .supernatural-result, .racial-trait-description, .known-spell-description) { color: var(--text); }
 html[data-mode="skyrim"] :is(.guardian-stone-details, .faction-details, .armor-details, .supernatural-coin-result) { color: var(--muted); }
 html[data-mode="skyrim"] :is(.racial-trait-name, .known-spell-name, .known-spells-heading, .armor-category, #supernatural-title) { color: var(--brass); }
@@ -237,27 +236,7 @@ html[data-mode="skyrim"] .ability-section > h2 {
     html[data-mode="skyrim"] .character-grid > .category {
         padding: 34px 22px 38px;
     }
-html[data-mode="skyrim"] section.ability-section {        border-width: 24px;
-        border-image-width: 24px;
-        padding: 12px 6px 16px;
-    }
 }
-/* Staff Enchantments border clearance */
-
-html[data-mode="skyrim"]
-.character-grid > .category:has(.weapon-magic-grid) {
-
-    padding: 48px 32px 64px;
-
-}
-
-html[data-mode="skyrim"] .weapon-magic-grid {
-
-    margin-bottom: 16px;
-
-}
-
-
 /* =========================================
    Stage 2.1.8 - Responsive Ability Frame
    ========================================= */
@@ -273,6 +252,8 @@ html[data-mode="skyrim"] .ability-section {
 
     /* Remove the previous stretched frame */
     border-image: none;
+    background-color: var(--surface);
+    box-shadow: 0 5px 16px #0008;
     border: 5px ridge #b8c4cc;
     border-radius: 5px;
 
@@ -329,6 +310,7 @@ html[data-mode="skyrim"] .ability-section::after {
     opacity: 1;
 
     pointer-events: none;
+    box-shadow: none;
 
 }
 
