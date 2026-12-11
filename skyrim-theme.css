@@ -215,3 +215,37 @@ html[data-mode="skyrim"] .summary-ability-breakdown {
 
 }
 
+
+
+/* Stage 2.1.7 - Frame clearance and consistent controls. */
+html[data-mode="skyrim"] .character-grid > .category {
+    padding: 40px 30px 42px;
+}
+html[data-mode="skyrim"] .character-grid > .category > button,
+html[data-mode="skyrim"] #roll-supernatural {
+    width: 250px;
+    max-width: 100%;
+    min-height: 44px;
+    white-space: normal;
+}
+/* Keep the ability frame at a fixed thickness as content grows. */
+html[data-mode="skyrim"] .ability-section {
+    --leather-texture: url("assets/textures/skyrim-abilities.webp");
+    background-image: none;
+    border: 32px solid transparent;
+    border-image: var(--leather-texture) 190 fill / 32px / 0 stretch;
+    padding: 16px 20px 20px;
+}
+html[data-mode="skyrim"] .ability-section > h2 {
+    margin-top: 8px;
+}
+@media (max-width: 600px) {
+    html[data-mode="skyrim"] .character-grid > .category {
+        padding: 34px 22px 38px;
+    }
+    html[data-mode="skyrim"] .ability-section {
+        border-width: 24px;
+        border-image-width: 24px;
+        padding: 12px 6px 16px;
+    }
+}
