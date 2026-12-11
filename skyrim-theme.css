@@ -249,3 +249,17 @@ html[data-mode="skyrim"] .ability-section > h2 {
         padding: 12px 6px 16px;
     }
 }
+/* Staff Enchantments border clearance */
+
+html[data-mode="skyrim"]
+.character-grid > .category:has(.weapon-magic-grid) {
+
+    padding: 48px 32px 64px;
+
+}
+
+html[data-mode="skyrim"] .weapon-magic-grid {
+
+    margin-bottom: 16px;
+
+}
