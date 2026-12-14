@@ -253,3 +253,33 @@ html[data-mode="skyrim"] .weapon-magic-grid { margin-bottom: 16px; }
     html[data-mode="skyrim"] .ability-section { padding: 28px 16px; }
     html[data-mode="skyrim"] .character-grid > .category:has(.weapon-magic-grid) { padding: 28px 20px; }
 }
+/* =========================================
+   Skyrim Toolkit Icon Colors
+   ========================================= */
+
+/* Dice Pouch - Horker Ivory */
+
+html[data-mode="skyrim"] [data-toolkit-open="pouch"] svg polygon {
+    fill: #b4b1a3;
+    stroke: #e0ded3;
+}
+
+html[data-mode="skyrim"] [data-toolkit-open="pouch"] svg path {
+    stroke: #e0ded3;
+}
+
+html[data-mode="skyrim"] [data-toolkit-open="pouch"] svg text {
+    fill: #41454a;
+}
+
+
+/* Character Sheet - Nordic Parchment */
+
+html[data-mode="skyrim"] #toolkit-panel a.toolkit-item svg rect {
+    fill: #d1cfc5;
+    stroke: #a7a9a5;
+}
+
+html[data-mode="skyrim"] #toolkit-panel a.toolkit-item svg path {
+    stroke: #414b53;
+}
