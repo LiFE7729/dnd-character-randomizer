@@ -92,6 +92,21 @@ const TavernMode = (() => {
         fallback.href = isSkyrim ? emblemPath : "favicon.ico";
         fallback.type = isSkyrim ? "image/svg+xml" : "image/x-icon";
 
+        /* Switch coin artwork and labels without changing its saved state. */
+        const coinPrefix = isSkyrim ? "septim" : "coin";
+        const headsPath = `assets/coin/${coinPrefix}-heads.webp`;
+        const tailsPath = `assets/coin/${coinPrefix}-tails.webp`;
+        const coinItem = document.querySelector('[data-toolkit-open="coin"]');
+        coinItem.querySelector("img").src = headsPath;
+        coinItem.querySelector(".toolkit-item-title").textContent = isSkyrim
+            ? "Septim of Nocturnal" : "Coin of Fate";
+        document.querySelector(".coin-heads img").src = headsPath;
+        document.querySelector(".coin-tails img").src = tailsPath;
+        document.getElementById("coin-heading").textContent = isSkyrim
+            ? "The Septim of Nocturnal" : "The Coin of Fate";
+        document.getElementById("flip-coin").textContent = isSkyrim
+            ? "Flip the Septim" : "Flip Coin";
+
         /* Campaign heading and subtitle. */
 
         document.title = isSkyrim
