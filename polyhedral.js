@@ -647,16 +647,19 @@ function landing(model, value) {
     const ivoryLight = [255, 244, 219];
     const ivoryDark = [185, 155, 108];
 
-    function getFaceColor(normal) {
+    function getFaceColor(normal, isSkyrim) {
+
+        const lightColor = isSkyrim ? [224, 222, 211] : ivoryLight;
+        const darkColor = isSkyrim ? [133, 134, 126] : ivoryDark;
 
         const light = Math.max(
             0,
             dot(normal, lightDirection)
         );
 
-        const color = ivoryDark.map((value, i) =>
+        const color = darkColor.map((value, i) =>
             Math.round(
-                value + (ivoryLight[i] - value) * light
+                value + (lightColor[i] - value) * light
             )
         );
 
@@ -672,6 +675,7 @@ function landing(model, value) {
     function draw(canvas, matrix, height = 0) {
 
         const ctx = canvas.getContext("2d");
+        const isSkyrim = canvas.dieSkyrimMaterial;
 
         if (!ctx) {
             return;
@@ -789,10 +793,10 @@ function landing(model, value) {
 
             ctx.closePath();
 
-            ctx.fillStyle = getFaceColor(item.normal);
+            ctx.fillStyle = getFaceColor(item.normal, isSkyrim);
             ctx.fill();
 
-            ctx.strokeStyle = "#b69a6c";
+            ctx.strokeStyle = isSkyrim ? "#a7a9a5" : "#b69a6c";
             ctx.lineWidth = width * 0.005;
             ctx.stroke();
 
@@ -839,7 +843,7 @@ const displayValue = model.percentile
     ? String(value).padStart(2, "0")
     : String(value);
 
-            ctx.fillStyle = "#38271b";
+            ctx.fillStyle = isSkyrim ? "#41454a" : "#38271b";
 
             /* Adjust number size to suit the
                different face geometries. */
@@ -916,6 +920,8 @@ ctx.fillText(displayValue, 0, 0);
         canvas.setAttribute("aria-hidden", "true");
 
         canvas.dieModel = models[sides];
+        // Capture the campaign material for this die and its animation.
+        canvas.dieSkyrimMaterial = document.documentElement.dataset.mode === "skyrim";
 
         canvas.dieOrientation = landing(
             canvas.dieModel,
