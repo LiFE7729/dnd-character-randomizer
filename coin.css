@@ -242,3 +242,7 @@
     }
 
 }
+/* Skyrim coin thickness uses the matching Septim silhouette. */
+html[data-mode="skyrim"] .coin-edge {
+    background-image: url("assets/coin/septim-heads.webp");
+}
