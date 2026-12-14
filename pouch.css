@@ -8,8 +8,8 @@
 #pouch-panel {
     position: fixed;
     right: 24px;
-    top: 16px;
-    bottom: auto;
+    top: auto;
+    bottom: 116px;
     z-index: 1001;
     width: 360px;
     max-width: calc(100vw - 32px);
@@ -291,8 +291,8 @@
 
 #pouch-panel {
     right: 12px;
-    top: 16px;
-    bottom: auto;
+    top: auto;
+    bottom: 88px;
 
         width: 340px;
         max-width: calc(100vw - 24px);
@@ -624,4 +624,44 @@
 
     }
 
+}
+
+/* =========================================
+   Stable bottom-anchored pouch layout
+   ========================================= */
+
+/* Reserve all three rows, even when the tray is empty. */
+#pouch-tray {
+    box-sizing: border-box;
+    grid-template-rows: repeat(3, 132px);
+    height: 438px;
+    min-height: 438px;
+    align-content: start;
+}
+
+#pouch-tray .pouch-empty {
+    grid-row: 1 / -1;
+    align-self: center;
+}
+
+/* Keep changing status and formula text from resizing the panel. */
+#pouch-panel #pouch-formula {
+    height: 36px;
+    overflow-y: auto;
+}
+
+#pouch-panel #pouch-status {
+    display: block;
+    height: 36px;
+    overflow-y: auto;
+    margin: 10px 0 0;
+}
+
+/* Compact reserved rows on mobile. */
+@media (max-width: 600px) {
+    #pouch-tray {
+        grid-template-rows: repeat(3, 116px);
+        height: 378px;
+        min-height: 378px;
+    }
 }
