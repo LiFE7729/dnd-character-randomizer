@@ -34,23 +34,33 @@ html[data-mode="skyrim"] header h1 {
 }
 html[data-mode="skyrim"] header p { color: var(--text); }
 
-/* Rotate the three framed leather assets. */
+/* Rotate the three borderless leather assets. */
 html[data-mode="skyrim"] .category:nth-child(3n + 1) { --leather-texture: url("assets/textures/skyrim-leather-1.webp"); }
 html[data-mode="skyrim"] .category:nth-child(3n + 2) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
 html[data-mode="skyrim"] .category:nth-child(3n) { --leather-texture: url("assets/textures/skyrim-leather-3.webp"); }
-html[data-mode="skyrim"] :is(#toolkit-panel, #pouch-panel, #coin-panel) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
-html[data-mode="skyrim"] :is(.category, #toolkit-panel, #pouch-panel, #coin-panel) {
+html[data-mode="skyrim"] :is(.ability-section, #toolkit-panel, #pouch-panel, #coin-panel) { --leather-texture: url("assets/textures/skyrim-leather-2.webp"); }
+
+/* Shared responsive silver frame. No artwork is stretched. */
+html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel) {
     background-color: var(--surface);
     background-image: var(--leather-texture);
-    background-size: 100% 100%;
+    background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    border-color: transparent;
-    box-shadow: 0 5px 16px #0008;
+    border-image: none;
+    border: 3px solid #8998a3;
+    border-top-color: #cbd5dc;
+    border-left-color: #b8c4cc;
+    border-bottom-color: #53616c;
+    border-right-color: #697780;
+    border-radius: 5px;
+    box-shadow: 0 5px 16px #0008, 0 0 9px #a4d4f230,
+        inset 0 0 0 1px #dce6ed45, inset 0 0 18px #0006;
 }
-/* Artwork already contains decorative corners. */
-html[data-mode="skyrim"] :is(.category, #toolkit-panel, #pouch-panel, #coin-panel)::before,
-html[data-mode="skyrim"] :is(.category, #toolkit-panel, #pouch-panel, #coin-panel)::after { content: none; }
+
+/* Disable legacy corner ornaments in Skyrim only. */
+html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel)::before,
+html[data-mode="skyrim"] :is(.category, .ability-section, #toolkit-panel, #pouch-panel, #coin-panel)::after { content: none; }
 html[data-mode="skyrim"] :is(.result, .guardian-stone-result, .faction-result, .supernatural-result, .racial-trait-description, .known-spell-description) { color: var(--text); }
 html[data-mode="skyrim"] :is(.guardian-stone-details, .faction-details, .armor-details, .supernatural-coin-result) { color: var(--muted); }
 html[data-mode="skyrim"] :is(.racial-trait-name, .known-spell-name, .known-spells-heading, .armor-category, #supernatural-title) { color: var(--brass); }
@@ -227,150 +237,19 @@ html[data-mode="skyrim"] #roll-supernatural {
     min-height: 44px;
     white-space: normal;
 }
-/* Keep the ability frame at a fixed thickness as content grows. */
-
-html[data-mode="skyrim"] .ability-section > h2 {
-    margin-top: 8px;
-}
-@media (max-width: 600px) {
-    html[data-mode="skyrim"] .character-grid > .category {
-        padding: 34px 22px 38px;
-    }
-}
-/* =========================================
-   Stage 2.1.8 - Responsive Ability Frame
-   ========================================= */
-
+/* Consistent content clearance without decorative ornaments. */
 html[data-mode="skyrim"] .ability-section {
-
-    position: relative;
     box-sizing: border-box;
-
-    /* Independent frame dimensions */
-    --frame-corner: 46px;
-    --frame-diamond: 48px;
-
-    /* Remove the previous stretched frame */
-    border-image: none;
-    background-color: var(--surface);
-    box-shadow: 0 5px 16px #0008;
-    border: 1px solid #697780;
-    border-radius: 5px;
-
-    /* Reserve clearance for decorations */
-    padding: 48px 32px 48px;
-
-    /* Continuous edges overlap the corner artwork. */
-    --frame-edge: 13px;
-    background-image:
-        url("assets/textures/skyrim-frame-edge.webp"),
-        url("assets/textures/skyrim-frame-edge.webp"),
-        url("assets/textures/skyrim-frame-edge-vertical.webp"),
-        url("assets/textures/skyrim-frame-edge-vertical.webp"),
-        url("assets/textures/skyrim-frame-corner.webp"),
-        url("assets/textures/skyrim-frame-corner-tr.webp"),
-        url("assets/textures/skyrim-frame-corner-bl.webp"),
-        url("assets/textures/skyrim-frame-corner-br.webp"),
-        url("assets/textures/skyrim-leather-plain.webp");
-    background-position: top center, bottom center, left center, right center,
-        top left, top right, bottom left, bottom right, center;
-    background-size: 108px var(--frame-edge), 108px var(--frame-edge),
-        var(--frame-edge) 108px, var(--frame-edge) 108px,
-        var(--frame-corner) auto, var(--frame-corner) auto,
-        var(--frame-corner) auto, var(--frame-corner) auto, cover;
-    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y,
-        no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-
+    padding: 32px 28px;
 }
-
-
-/* Independent center diamonds */
-
-html[data-mode="skyrim"] .ability-section::before,
-html[data-mode="skyrim"] .ability-section::after {
-
-    content: "";
-
-    position: absolute;
-
-    width: var(--frame-diamond);
-    height: calc(var(--frame-diamond) * 0.92);
-
-    left: 50%;
-    right: auto;
-
-    background:
-        url("assets/textures/skyrim-frame-diamond.webp")
-        center / contain no-repeat;
-
-    border: none;
-    opacity: 1;
-
-    pointer-events: none;
-    box-shadow: none;
-
+html[data-mode="skyrim"] .ability-section > h2 { margin-top: 8px; }
+html[data-mode="skyrim"] .character-grid > .category:has(.weapon-magic-grid) {
+    padding: 32px 24px;
 }
-
-
-/* Upper diamond */
-
-html[data-mode="skyrim"] .ability-section::before {
-
-    top: calc(var(--frame-edge) / 2);
-    bottom: auto;
-
-    transform: translate(-50%, -40%);
-
-}
-
-
-/* Lower diamond */
-
-html[data-mode="skyrim"] .ability-section::after {
-
-    top: auto;
-    bottom: calc(var(--frame-edge) / 2);
-
-    transform: translate(-50%, 40%) rotate(180deg);
-
-}
-
-
-/* Staff Enchantments clearance */
-
-html[data-mode="skyrim"]
-.character-grid > .category:has(.weapon-magic-grid) {
-
-    padding: 48px 32px 64px;
-
-}
-
-html[data-mode="skyrim"] .weapon-magic-grid {
-
-    margin-bottom: 16px;
-
-}
-
-
-/* Mobile adjustments */
+html[data-mode="skyrim"] .weapon-magic-grid { margin-bottom: 16px; }
 
 @media (max-width: 600px) {
-
-    html[data-mode="skyrim"] .ability-section {
-
-        --frame-corner: 32px;
-        --frame-edge: 9px;
-        --frame-diamond: 36px;
-
-        padding: 36px 16px;
-
-    }
-
-    html[data-mode="skyrim"]
-    .character-grid > .category:has(.weapon-magic-grid) {
-
-        padding: 40px 24px 48px;
-
-    }
-
+    html[data-mode="skyrim"] .character-grid > .category { padding: 28px 20px; }
+    html[data-mode="skyrim"] .ability-section { padding: 28px 16px; }
+    html[data-mode="skyrim"] .character-grid > .category:has(.weapon-magic-grid) { padding: 28px 20px; }
 }
