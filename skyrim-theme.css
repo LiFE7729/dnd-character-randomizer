@@ -283,3 +283,29 @@ html[data-mode="skyrim"] #toolkit-panel a.toolkit-item svg rect {
 html[data-mode="skyrim"] #toolkit-panel a.toolkit-item svg path {
     stroke: #414b53;
 }
+
+/* Horker ivory: preserve individual SVG face shading. */
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path[fill="#c5aa7b"] { fill: #e0ded3; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path[fill="#b88642"] { fill: #c8c5b9; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path[fill="#91613a"] { fill: #b4b1a3; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path[fill="#795124"] { fill: #99988e; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path[fill="#634019"] { fill: #85867e; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path[fill="#50321e"] { fill: #70736e; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg path { stroke: #e0ded3; }
+html[data-mode="skyrim"] #pouch-panel .pouch-add-die svg text { fill: #41454a; stroke: #e0ded3; }
+
+/* Numbered D6: scoped to the pouch, not Ability Scores. */
+html[data-mode="skyrim"] #pouch-panel .pouch-cube-container .dice-face {
+    background: linear-gradient(145deg, #e0ded3, #b4b1a3);
+    border-color: #a7a9a5;
+    box-shadow: inset 2px 2px 4px #ffffff55, inset -2px -2px 4px #41454a40;
+}
+html[data-mode="skyrim"] #pouch-panel .pouch-cube-container .dice-number { color: #41454a; }
+
+/* Spherical D100 */
+html[data-mode="skyrim"] #pouch-panel .pouch-sphere {
+    background: radial-gradient(circle at 30% 25%, #eeece3 0%, #d1cfc5 42%, #b4b1a3 68%, #85867e 100%);
+    border-color: #a7a9a5;
+    box-shadow: inset -2px -3px 6px #41454a40;
+}
+html[data-mode="skyrim"] #pouch-panel .pouch-sphere-number { color: #41454a; }
